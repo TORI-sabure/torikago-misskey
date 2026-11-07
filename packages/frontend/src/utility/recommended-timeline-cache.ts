@@ -13,6 +13,8 @@ export type RecommendedTimelineCache = {
 	snapshotId: string;
 	items: Misskey.entities.Note[];
 	canFetchOlder: boolean;
+	// 最後に見ていたスクロール位置 (px)。タブを戻したときに同じ位置から始めるために使う
+	scrollTop?: number;
 };
 
 const cache = new Map<string, RecommendedTimelineCache>();
@@ -31,7 +33,13 @@ export function setRecommendedTimelineCache(key: string, value: RecommendedTimel
 		cache.delete(key);
 		return;
 	}
-	cache.set(key, { snapshotId: value.snapshotId, items: value.items.slice(), canFetchOlder: value.canFetchOlder });
+	cache.set(key, { snapshotId: value.snapshotId, items: value.items.slice(), canFetchOlder: value.canFetchOlder, scrollTop: value.scrollTop ?? cache.get(key)?.scrollTop });
+}
+
+// 内容を保持している場合だけスクロール位置を記録する (内容が無ければ復元先が無いため)
+export function setRecommendedTimelineScroll(key: string, scrollTop: number): void {
+	const entry = cache.get(key);
+	if (entry != null) entry.scrollTop = scrollTop;
 }
 
 export function clearRecommendedTimelineCache(key: string): void {
