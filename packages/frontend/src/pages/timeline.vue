@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		</MkTip>
 		<!-- 表示中がチャンネルのときは、その投稿先に固定する。チャンネルが変わるたびに作り直す(下書きはチャンネルごとに保存される) -->
 		<MkPostForm v-if="prefer.r.showFixedPostForm.value" :key="`fixedPostForm:${currentChannelEntity?.id ?? ''}`" :class="$style.postForm" :channel="currentChannelEntity ?? undefined" class="_panel" fixed style="margin-bottom: var(--MI-margin);"/>
-		<div v-else-if="$i && currentChannelEntity != null" style="margin-bottom: var(--MI-margin);">
+		<div v-else-if="$i && currentChannelEntity != null" style="margin-bottom: var(--MI-margin); text-align: center;">
 			<MkButton inline rounded primary gradate @click="openChannelPost()"><i class="ti ti-pencil"></i> {{ i18n.ts.postToTheChannel }}</MkButton>
 		</div>
 		<MkStreamingNotesTimeline
