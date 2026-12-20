@@ -9,7 +9,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<MkTip v-if="isBasicTimeline(src)" :k="`tl.${src}`" style="margin-bottom: var(--MI-margin);">
 			{{ src === 'mutual' ? mutualTimelineText.description : src === 'recommended' ? recommendedTimelineText.description : i18n.ts._timelineDescription[src] }}
 		</MkTip>
-		<MkPostForm v-if="prefer.r.showFixedPostForm.value" :class="$style.postForm" class="_panel" fixed style="margin-bottom: var(--MI-margin);"/>
+		<!-- 表示中がチャンネルのときは、その投稿先に固定する。チャンネルが変わるたびに作り直す(下書きはチャンネルごとに保存される) -->
+		<MkPostForm v-if="prefer.r.showFixedPostForm.value" :key="`fixedPostForm:${currentChannelEntity?.id ?? ''}`" :class="$style.postForm" :channel="currentChannelEntity ?? undefined" class="_panel" fixed style="margin-bottom: var(--MI-margin);"/>
+		<div v-else-if="$i && currentChannelEntity != null" style="margin-bottom: var(--MI-margin); text-align: center;">
+			<MkButton inline rounded primary gradate @click="openChannelPost()"><i class="ti ti-pencil"></i> {{ i18n.ts.postToTheChannel }}</MkButton>
+		</div>
 		<MkStreamingNotesTimeline
 			ref="tlComponent"
 			:key="src + withRenotes + withReplies + onlyFiles + withSensitive"
@@ -38,6 +42,9 @@ import MkStreamingNotesTimeline from '@/components/MkStreamingNotesTimeline.vue'
 import { clearAllRecommendedTimelineCache } from '@/utility/recommended-timeline-cache.js';
 import MkPostForm from '@/components/MkPostForm.vue';
 import * as os from '@/os.js';
+import MkButton from '@/components/MkButton.vue';
+import { misskeyApi } from '@/utility/misskey-api.js';
+import type * as Misskey from 'misskey-js';
 import { store } from '@/store.js';
 import { i18n } from '@/i18n.js';
 import { $i } from '@/i.js';
@@ -437,6 +444,23 @@ const headerTabs = computed(() => timelineBarItems.value.flatMap((item): Tab[] =
 
 	return [{ key: `${type}:${targetId}`, title, icon, iconOnly: true }];
 }));
+
+// 表示中のタイムラインがチャンネルなら、そのチャンネル(投稿先・「チャンネルに投稿」ボタンに使う)
+const currentChannelId = computed<string | null>(() => src.value.startsWith('channel:') ? src.value.substring('channel:'.length) : null);
+const currentChannelEntity = ref<Misskey.entities.Channel | null>(null);
+watch(currentChannelId, (id) => {
+	currentChannelEntity.value = null;
+	if (id == null) return;
+	misskeyApi('channels/show', { channelId: id }).then(channel => {
+		// 取得中にほかのチャンネルへ切り替わっていたら無視する
+		if (currentChannelId.value === id) currentChannelEntity.value = channel;
+	}).catch(() => {});
+}, { immediate: true });
+
+function openChannelPost() {
+	if (currentChannelEntity.value == null) return;
+	os.post({ channel: currentChannelEntity.value });
+}
 
 const headerTabsWhenNotLogin = computed(() => [...availableBasicTimelines().map(tl => ({
 	key: tl,
