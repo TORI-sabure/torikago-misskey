@@ -90,12 +90,12 @@ export function getDefaultTimelineBarItems(): TimelineBarItem[] {
  * 追加する位置は、メニューボタン(リスト/アンテナ/チャンネル)の直前。
  */
 // ロールなどで閲覧できないタイムラインは、バーにも編集画面にも出さない
-function withoutUnavailableBasicTimelines(items: TimelineBarItem[]): TimelineBarItem[] {
+export function filterAvailableTimelineBarItems(items: TimelineBarItem[]): TimelineBarItem[] {
 	return items.filter(i => !isBasicTimeline(i.type) || isAvailableBasicTimeline(i.type));
 }
 
 export function getTimelineBarItems(): TimelineBarItem[] {
-	return withoutUnavailableBasicTimelines(getTimelineBarItemsRaw());
+	return filterAvailableTimelineBarItems(getTimelineBarItemsRaw());
 }
 
 function getTimelineBarItemsRaw(): TimelineBarItem[] {

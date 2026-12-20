@@ -54,7 +54,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, useTemplateRef } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import MkModalWindow from '@/components/MkModalWindow.vue';
 import MkLoading from '@/components/global/MkLoading.vue';
 import MkButton from '@/components/MkButton.vue';
@@ -63,7 +63,7 @@ import * as os from '@/os.js';
 import { i18n } from '@/i18n.js';
 import { prefer } from '@/preferences.js';
 import { genId } from '@/utility/id.js';
-import { availableBasicTimelines, basicTimelineLabel } from '@/timelines.js';
+import { availableBasicTimelines, basicTimelineLabel, isAvailableBasicTimeline, isBasicTimeline, recommendedTimelineAccessChecked } from '@/timelines.js';
 import {
 	fetchTimelineBarTargetNames,
 	getDefaultTimelineBarItems,
@@ -74,6 +74,7 @@ import {
 	timelineBarMenuTypes,
 	timelineBarTypeTitle,
 	computeDismissedDefaultChannels,
+	filterAvailableTimelineBarItems,
 } from '@/utility/timeline-bar.js';
 import { selectTimelineBarTarget } from '@/utility/timeline-bar-dialogs.js';
 import type { TimelineBarItem, TimelineBarItemType, TimelineBarTargetNames, TimelineBarTargetType } from '@/utility/timeline-bar.js';
@@ -92,13 +93,27 @@ function toEditingItems(source: TimelineBarItem[]): EditingItem[] {
 	return source.map(x => ({ ...x, id: genId() }));
 }
 
-const items = ref<EditingItem[]>(toEditingItems(getTimelineBarItems()));
+const items = ref<EditingItem[]>([]);
 
-fetchTimelineBarTargetNames(items.value).then(result => {
-	names.value = result;
-}).finally(() => {
-	fetching.value = false;
-});
+function initItems() {
+	items.value = toEditingItems(getTimelineBarItems());
+	fetchTimelineBarTargetNames(items.value).then(result => {
+		names.value = result;
+	}).finally(() => {
+		fetching.value = false;
+	});
+}
+
+// おすすめTLの閲覧可否は非同期で確認されるため、確認が終わってから一覧を作る
+if (recommendedTimelineAccessChecked.value) {
+	initItems();
+} else {
+	const stop = watch(recommendedTimelineAccessChecked, (checked) => {
+		if (!checked) return;
+		stop();
+		initItems();
+	});
+}
 
 function iconOf(item: TimelineBarItem): string {
 	return item.icon ?? timelineBarDefaultIcon(item.type);
@@ -250,14 +265,16 @@ function save() {
 		if (icon != null) out.icon = icon;
 		return out;
 	});
-	prefer.commit('timelineBar', saved);
+	// 今は閲覧できず編集画面に出ていない基本のタイムライン(おすすめTLなど)は、そのまま残す
+	const hidden = (prefer.r.timelineBar.value ?? []).filter(i => isBasicTimeline(i.type) && !isAvailableBasicTimeline(i.type));
+	prefer.commit('timelineBar', [...saved, ...hidden]);
 	prefer.commit('timelineBarDismissedChannels', computeDismissedDefaultChannels(saved));
 	os.success();
 	windowEl.value?.close();
 }
 
 async function reset() {
-	items.value = toEditingItems(getDefaultTimelineBarItems());
+	items.value = toEditingItems(filterAvailableTimelineBarItems(getDefaultTimelineBarItems()));
 	names.value = await fetchTimelineBarTargetNames(items.value);
 }
 
