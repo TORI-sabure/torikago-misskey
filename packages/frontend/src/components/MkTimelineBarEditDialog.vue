@@ -18,16 +18,21 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<MkLoading v-if="fetching"/>
 		<div v-else class="_gaps_m">
 			<MkContainer :showHeader="false">
-				<div v-for="(item, index) in items" :key="item.id" :class="$style.item">
-					<div :class="$style.itemMove">
-						<button class="_button" :class="$style.itemMoveButton" :disabled="index === 0" :title="i18n.ts.moveUp" @click="moveItem(index, -1)"><i class="ti ti-chevron-up"></i></button>
-						<button class="_button" :class="$style.itemMoveButton" :disabled="index === items.length - 1" :title="i18n.ts.moveDown" @click="moveItem(index, 1)"><i class="ti ti-chevron-down"></i></button>
-					</div>
-					<i class="ti-fw" :class="[$style.itemIcon, iconOf(item)]"></i>
-					<span :class="$style.itemText">{{ titleOf(item) }}</span>
-					<button v-if="isTimelineBarTargetType(item.type)" class="_button" :class="$style.itemButton" :title="i18n.ts.edit" @click="editTarget(item.id)"><i class="ti ti-pencil"></i></button>
-					<button class="_button" :class="[$style.itemButton, $style.itemRemove]" :title="i18n.ts.remove" @click="removeItem(item.id)"><i class="ti ti-x"></i></button>
-				</div>
+				<MkDraggable
+					v-model="items"
+					direction="vertical"
+					manualDragStart
+				>
+					<template #default="{ item, dragStart }">
+						<div :class="$style.item">
+							<button class="_button" :class="$style.itemHandle" tabindex="-1" :draggable="true" @dragstart.stop="dragStart"><i class="ti ti-menu"></i></button>
+							<i class="ti-fw" :class="[$style.itemIcon, iconOf(item)]"></i>
+							<span :class="$style.itemText">{{ titleOf(item) }}</span>
+							<button v-if="isTimelineBarTargetType(item.type)" class="_button" :class="$style.itemButton" :title="i18n.ts.edit" @click="editTarget(item.id)"><i class="ti ti-pencil"></i></button>
+							<button class="_button" :class="[$style.itemButton, $style.itemRemove]" :title="i18n.ts.remove" @click="removeItem(item.id)"><i class="ti ti-x"></i></button>
+						</div>
+					</template>
+				</MkDraggable>
 			</MkContainer>
 			<div class="_buttons">
 				<MkButton @click="addItem"><i class="ti ti-plus"></i> {{ i18n.ts.addItem }}</MkButton>
@@ -45,6 +50,7 @@ import MkModalWindow from '@/components/MkModalWindow.vue';
 import MkLoading from '@/components/global/MkLoading.vue';
 import MkButton from '@/components/MkButton.vue';
 import MkContainer from '@/components/MkContainer.vue';
+import MkDraggable from '@/components/MkDraggable.vue';
 import * as os from '@/os.js';
 import { i18n } from '@/i18n.js';
 import { prefer } from '@/preferences.js';
@@ -95,14 +101,6 @@ function titleOf(item: TimelineBarItem): string {
 		return names.value[item.type][item.targetId] ?? timelineBarTypeTitle(item.type);
 	}
 	return timelineBarTypeTitle(item.type);
-}
-
-function moveItem(index: number, delta: -1 | 1) {
-	const to = index + delta;
-	if (to < 0 || to >= items.value.length) return;
-	const next = [...items.value];
-	[next[index], next[to]] = [next[to], next[index]];
-	items.value = next;
 }
 
 async function addItem() {
@@ -192,26 +190,18 @@ function onClose() {
 .item {
 	display: flex;
 	align-items: center;
+	position: relative;
 	min-height: 2.85rem;
-	padding: 2px 0;
 	color: var(--MI_THEME-navFg);
 }
 
-.itemMove {
-	display: flex;
-	flex-direction: column;
-	margin: 0 4px 0 8px;
-}
-
-.itemMoveButton {
-	width: 28px;
-	height: 18px;
-	opacity: 0.6;
-
-	&:disabled {
-		opacity: 0.2;
-		cursor: default;
-	}
+.itemHandle {
+	cursor: move;
+	width: 32px;
+	height: 32px;
+	margin: 0 8px;
+	opacity: 0.5;
+	flex-shrink: 0;
 }
 
 .itemIcon {

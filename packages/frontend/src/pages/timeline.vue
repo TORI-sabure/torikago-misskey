@@ -420,6 +420,7 @@ const headerTabs = computed(() => timelineBarItems.value.flatMap((item): Tab[] =
 
 	if (isTimelineBarMenuType(type)) {
 		return [{
+			key: `menu:${type}`,
 			title: timelineBarMenuTitle(type),
 			icon: timelineBarDefaultIcon(type),
 			iconOnly: true,

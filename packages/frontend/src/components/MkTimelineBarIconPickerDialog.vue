@@ -16,13 +16,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 	<template #header>{{ i18n.ts.selectIcon }}</template>
 	<div class="_spacer" style="--MI_SPACER-min: 20px; --MI_SPACER-max: 28px;">
 		<div class="_gaps_m">
-			<MkInput v-model="query" type="search">
-				<template #prefix><i class="ti ti-search"></i></template>
-				<template #label>{{ i18n.ts.search }}</template>
-			</MkInput>
-			<div v-if="filtered.length > 0" :class="$style.grid">
+			<div :class="$style.grid">
 				<button
-					v-for="icon in filtered"
+					v-for="icon in timelineBarIconClasses"
 					:key="icon"
 					class="_button"
 					:class="[$style.item, { [$style.selected]: icon === current }]"
@@ -32,16 +28,14 @@ SPDX-License-Identifier: AGPL-3.0-only
 					<i class="ti-fw" :class="icon"></i>
 				</button>
 			</div>
-			<div v-else :class="$style.empty">{{ i18n.ts.notFound }}</div>
 		</div>
 	</div>
 </MkModalWindow>
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, useTemplateRef } from 'vue';
+import { useTemplateRef } from 'vue';
 import MkModalWindow from '@/components/MkModalWindow.vue';
-import MkInput from '@/components/MkInput.vue';
 import { i18n } from '@/i18n.js';
 import { timelineBarIconClasses } from '@/utility/timeline-bar-icons.js';
 
@@ -57,12 +51,6 @@ const emit = defineEmits<{
 }>();
 
 const windowEl = useTemplateRef('windowEl');
-const query = ref('');
-
-const filtered = computed(() => {
-	const q = query.value.trim().toLowerCase();
-	return q === '' ? timelineBarIconClasses : timelineBarIconClasses.filter(icon => icon.includes(q));
-});
 
 function select(icon: string) {
 	emit('done', icon);
@@ -103,8 +91,4 @@ function cancel() {
 	}
 }
 
-.empty {
-	text-align: center;
-	opacity: 0.7;
-}
 </style>
