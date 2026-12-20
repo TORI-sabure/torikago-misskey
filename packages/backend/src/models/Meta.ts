@@ -639,6 +639,12 @@ export class MiMeta {
 	})
 	public hashtagSearchPartialMatch: boolean;
 
+	// デフォルトでタイムラインバーに表示するチャンネル (icon は Tabler Icons のクラス名)
+	@Column('jsonb', {
+		default: () => "'[]'",
+	})
+	public defaultTimelineBarChannels: { channelId: string; icon: string }[];
+
 	@Column('varchar', {
 		length: 512,
 		array: true,

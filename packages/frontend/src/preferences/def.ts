@@ -15,6 +15,7 @@ import type { DeviceKind } from '@/utility/device-kind.js';
 import type { DeckProfile } from '@/deck.js';
 import type { WatermarkPreset } from '@/utility/watermark/WatermarkRenderer.js';
 import type { ImageFramePreset } from '@/utility/image-frame-renderer/ImageFrameRenderer.js';
+import type { TimelineBarItem } from '@/utility/timeline-bar.js';
 import { genId } from '@/utility/id.js';
 import { DEFAULT_DEVICE_KIND } from '@/utility/device-kind.js';
 import { deepEqual } from '@/utility/deep-equal.js';
@@ -67,6 +68,16 @@ export const PREF_DEF = definePreferences({
 	pinnedUserLists: {
 		accountDependent: true,
 		default: [] as Misskey.entities.UserList[],
+	},
+	// タイムラインバーの並び。null のときは getDefaultTimelineBarItems() の並びを使う
+	timelineBar: {
+		accountDependent: true,
+		default: null as TimelineBarItem[] | null,
+	},
+	// 管理者が指定したデフォルトチャンネルのうち、ユーザーがタイムラインバーから削除したもの
+	timelineBarDismissedChannels: {
+		accountDependent: true,
+		default: [] as string[],
 	},
 	uploadFolder: {
 		accountDependent: true,

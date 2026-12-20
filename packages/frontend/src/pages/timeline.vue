@@ -14,8 +14,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 			ref="tlComponent"
 			:key="src + withRenotes + withReplies + onlyFiles + withSensitive"
 			:class="$style.tl"
-			:src="(src.split(':')[0] as (BasicTimelineType | 'list'))"
-			:list="src.split(':')[1]"
+			:src="(src.split(':')[0] as (BasicTimelineType | 'list' | 'antenna' | 'channel'))"
+			:list="src.startsWith('list:') ? src.split(':')[1] : undefined"
+			:antenna="src.startsWith('antenna:') ? src.split(':')[1] : undefined"
+			:channel="src.startsWith('channel:') ? src.split(':')[1] : undefined"
 			:withRenotes="withRenotes"
 			:withReplies="withReplies"
 			:withSensitive="withSensitive"
@@ -27,7 +29,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { computed, watch, provide, useTemplateRef, ref, onMounted, onActivated, onUnmounted } from 'vue';
+import { computed, defineAsyncComponent, watch, provide, useTemplateRef, ref, onMounted, onActivated, onUnmounted } from 'vue';
 import type { Tab } from '@/components/global/MkPageHeader.tabs.vue';
 import type { MenuItem } from '@/types/menu.js';
 import type { BasicTimelineType } from '@/timelines.js';
@@ -47,6 +49,15 @@ import { miLocalStorage } from '@/local-storage.js';
 import { availableBasicTimelines, hasWithReplies, isAvailableBasicTimeline, isBasicTimeline, basicTimelineIconClass, recommendedTimelineAccessChecked } from '@/timelines.js';
 import { prefer } from '@/preferences.js';
 import { lang } from '@@/js/config.js';
+import {
+	fetchTimelineBarTargetNames,
+	getTimelineBarItems,
+	isTimelineBarMenuType,
+	isTimelineBarTargetType,
+	timelineBarDefaultIcon,
+	timelineBarMenuTitle,
+} from '@/utility/timeline-bar.js';
+import type { TimelineBarTargetNames } from '@/utility/timeline-bar.js';
 
 const tlComponent = useTemplateRef('tlComponent');
 
@@ -128,7 +139,7 @@ const recommendedTimelineTexts: Record<string, { title: string; description: str
 
 const recommendedTimelineText = recommendedTimelineTexts[lang] ?? recommendedTimelineTexts['en-US']!;
 
-type TimelinePageSrc = BasicTimelineType | `list:${string}`;
+type TimelinePageSrc = BasicTimelineType | `list:${string}` | `antenna:${string}` | `channel:${string}`;
 
 const srcWhenNotSignin = ref<'local' | 'global'>(isAvailableBasicTimeline('local') ? 'local' : 'global');
 const src = computed<TimelinePageSrc>({
@@ -358,35 +369,74 @@ const headerActions = computed<PageHeaderItem[]>(() => {
 		});
 	}
 
+	// タイムラインバーの編集 (PCでは再読み込みボタンの左、スマホでは「…」ボタンの左)
+	if ($i) {
+		items.unshift({
+			icon: 'ti ti-plus',
+			text: i18n.ts.editTimelineBar,
+			handler: openTimelineBarEditor,
+		});
+	}
+
 	return items;
 });
 
-const headerTabs = computed(() => [...(prefer.r.pinnedUserLists.value.map(l => ({
-	key: 'list:' + l.id,
-	title: l.name,
-	icon: 'ti ti-star',
-	iconOnly: true,
-}))), ...availableBasicTimelines().map(tl => ({
-	key: tl,
-	title: tl === 'mutual' ? mutualTimelineText.title : tl === 'recommended' ? recommendedTimelineText.title : i18n.ts._timelines[tl],
-	icon: basicTimelineIconClass(tl),
-	iconOnly: true,
-})), {
-	icon: 'ti ti-list',
-	title: i18n.ts.lists,
-	iconOnly: true,
-	onClick: chooseList,
-}, {
-	icon: 'ti ti-antenna',
-	title: i18n.ts.antennas,
-	iconOnly: true,
-	onClick: chooseAntenna,
-}, {
-	icon: 'ti ti-device-tv',
-	title: i18n.ts.channel,
-	iconOnly: true,
-	onClick: chooseChannel,
-}] as Tab[]);
+function openTimelineBarEditor() {
+	const { dispose } = os.popup(defineAsyncComponent(() => import('@/components/MkTimelineBarEditDialog.vue')), {}, {
+		closed: () => dispose(),
+	});
+}
+
+const timelineBarItems = computed(() => getTimelineBarItems());
+
+// タイムラインバーに置くリスト・アンテナ・チャンネルの名前 (存在しないものは含まれない)
+const timelineBarTargetNames = ref<TimelineBarTargetNames>({ list: {}, antenna: {}, channel: {} });
+watch(timelineBarItems, async (items) => {
+	if (!$i) return;
+	timelineBarTargetNames.value = await fetchTimelineBarTargetNames(items);
+	switchTlIfTargetMissing();
+}, { immediate: true });
+
+// 表示中のリスト・アンテナ・チャンネルが、削除されたなどでバーから無くなったときは基本のタイムラインに戻す
+function switchTlIfTargetMissing() {
+	const [type, id] = src.value.split(':');
+	if (id == null || !isTimelineBarTargetType(type)) return;
+	if (timelineBarTargetNames.value[type][id] != null) return;
+	src.value = availableBasicTimelines()[0];
+}
+
+const headerTabs = computed(() => timelineBarItems.value.flatMap((item): Tab[] => {
+	const type = item.type;
+
+	if (isBasicTimeline(type)) {
+		if (!isAvailableBasicTimeline(type)) return [];
+		return [{
+			key: type,
+			title: type === 'mutual' ? mutualTimelineText.title : type === 'recommended' ? recommendedTimelineText.title : i18n.ts._timelines[type],
+			icon: basicTimelineIconClass(type),
+			iconOnly: true,
+		}];
+	}
+
+	if (isTimelineBarMenuType(type)) {
+		// メニューボタンは key を持たせない(key があるとタブ選択として扱われ、空のタイムラインに切り替わる)
+		const menuTab: Omit<Tab, 'key'> = {
+			title: timelineBarMenuTitle(type),
+			icon: timelineBarDefaultIcon(type),
+			iconOnly: true,
+			onClick: type === 'lists' ? chooseList : type === 'antennas' ? chooseAntenna : chooseChannel,
+		};
+		return [menuTab as Tab];
+	}
+
+	const targetId = item.targetId;
+	if (targetId == null) return [];
+	const title = timelineBarTargetNames.value[type][targetId];
+	if (title == null) return [];
+	const icon = item.icon ?? timelineBarDefaultIcon(type);
+
+	return [{ key: `${type}:${targetId}`, title, icon, iconOnly: true }];
+}));
 
 const headerTabsWhenNotLogin = computed(() => [...availableBasicTimelines().map(tl => ({
 	key: tl,

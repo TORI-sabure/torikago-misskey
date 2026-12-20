@@ -111,6 +111,35 @@ SPDX-License-Identifier: AGPL-3.0-only
 					</MkFolder>
 				</SearchMarker>
 
+				<SearchMarker v-slot="slotProps" :keywords="['timeline', 'channel', 'default']">
+					<MkFolder :defaultOpen="slotProps.isParentOfTarget">
+						<template #icon><SearchIcon><i class="ti ti-device-tv"></i></SearchIcon></template>
+						<template #label><SearchLabel>{{ i18n.ts.defaultTimelineBarChannels }}</SearchLabel></template>
+						<template v-if="defaultTimelineBarChannelsForm.modified.value" #footer>
+							<MkFormFooter :form="defaultTimelineBarChannelsForm"/>
+						</template>
+
+						<div class="_gaps">
+							<MkInfo><SearchText>{{ i18n.ts.defaultTimelineBarChannelsDescription }}</SearchText></MkInfo>
+
+							<div v-for="(c, index) in defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels" :key="c.channelId" :class="$style.channelItem">
+								<div :class="$style.channelItemMove">
+									<button class="_button" :class="$style.channelItemMoveButton" :disabled="index === 0" :title="i18n.ts.moveUp" @click="moveDefaultChannel(index, -1)"><i class="ti ti-chevron-up"></i></button>
+									<button class="_button" :class="$style.channelItemMoveButton" :disabled="index === defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.length - 1" :title="i18n.ts.moveDown" @click="moveDefaultChannel(index, 1)"><i class="ti ti-chevron-down"></i></button>
+								</div>
+								<i class="ti-fw" :class="[$style.channelItemIcon, c.icon]"></i>
+								<span :class="$style.channelItemName">{{ defaultChannelNames[c.channelId] ?? c.channelId }}</span>
+								<button class="_button" :class="$style.channelItemButton" :title="i18n.ts.edit" @click="editDefaultChannel(c.channelId)"><i class="ti ti-pencil"></i></button>
+								<button class="_button" :class="[$style.channelItemButton, $style.channelItemRemove]" :title="i18n.ts.remove" @click="removeDefaultChannel(c.channelId)"><i class="ti ti-x"></i></button>
+							</div>
+
+							<div>
+								<MkButton @click="addDefaultChannel"><i class="ti ti-plus"></i> {{ i18n.ts.add }}</MkButton>
+							</div>
+						</div>
+					</MkFolder>
+				</SearchMarker>
+
 				<SearchMarker v-slot="slotProps" :keywords="['serviceWorker']">
 					<MkFolder :defaultOpen="slotProps.isParentOfTarget">
 						<template #icon><SearchIcon><i class="ti ti-world-cog"></i></SearchIcon></template>
@@ -385,7 +414,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import MkSwitch from '@/components/MkSwitch.vue';
 import MkInput from '@/components/MkInput.vue';
 import MkTextarea from '@/components/MkTextarea.vue';
@@ -401,6 +430,7 @@ import MkFolder from '@/components/MkFolder.vue';
 import { useForm } from '@/composables/use-form.js';
 import MkFormFooter from '@/components/MkFormFooter.vue';
 import MkRadios from '@/components/MkRadios.vue';
+import { selectTimelineBarTarget } from '@/utility/timeline-bar-dialogs.js';
 
 const meta = await misskeyApi('admin/meta');
 
@@ -441,6 +471,67 @@ const pinnedUsersForm = useForm({
 	});
 	fetchInstance(true);
 });
+
+const defaultTimelineBarChannelsForm = useForm({
+	defaultTimelineBarChannels: meta.defaultTimelineBarChannels.map(c => ({ channelId: c.channelId, icon: c.icon })),
+}, async (state) => {
+	await os.apiWithDialog('admin/update-meta', {
+		defaultTimelineBarChannels: state.defaultTimelineBarChannels,
+	});
+	fetchInstance(true);
+});
+
+const defaultChannelNames = ref<Record<string, string>>({});
+for (const c of meta.defaultTimelineBarChannels) {
+	misskeyApi('channels/show', { channelId: c.channelId }).then(channel => {
+		defaultChannelNames.value[channel.id] = channel.name;
+	}).catch(() => {});
+}
+
+async function addDefaultChannel() {
+	const result = await selectTimelineBarTarget({
+		type: 'channel',
+		excludeIds: defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.map(c => c.channelId),
+		includeFeatured: true,
+	});
+	if (result == null) return;
+
+	defaultChannelNames.value[result.targetId] = result.name;
+	defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.push({ channelId: result.targetId, icon: result.icon });
+}
+
+// 「チャンネルを選択」の画面を開き直して、チャンネルとアイコンを変更する
+async function editDefaultChannel(channelId: string) {
+	const channel = defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.find(c => c.channelId === channelId);
+	if (channel == null) return;
+
+	const result = await selectTimelineBarTarget({
+		type: 'channel',
+		excludeIds: defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.filter(c => c.channelId !== channelId).map(c => c.channelId),
+		initialTargetId: channel.channelId,
+		initialTargetName: defaultChannelNames.value[channel.channelId],
+		initialIcon: channel.icon,
+		includeFeatured: true,
+	});
+	if (result == null) return;
+
+	defaultChannelNames.value[result.targetId] = result.name;
+	channel.channelId = result.targetId;
+	channel.icon = result.icon;
+}
+
+function moveDefaultChannel(index: number, delta: -1 | 1) {
+	const list = defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels;
+	const to = index + delta;
+	if (to < 0 || to >= list.length) return;
+	const next = [...list];
+	[next[index], next[to]] = [next[to], next[index]];
+	defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels = next;
+}
+
+function removeDefaultChannel(channelId: string) {
+	defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels = defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.filter(c => c.channelId !== channelId);
+}
 
 const serviceWorkerForm = useForm({
 	enableServiceWorker: meta.enableServiceWorker,
@@ -549,6 +640,52 @@ definePage(() => ({
 
 .metadataRoot {
 	container-type: inline-size;
+}
+
+.channelItem {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.channelItemMove {
+	display: flex;
+	flex-direction: column;
+}
+
+.channelItemMoveButton {
+	width: 28px;
+	height: 18px;
+	opacity: 0.6;
+
+	&:disabled {
+		opacity: 0.2;
+		cursor: default;
+	}
+}
+
+.channelItemIcon {
+	flex-shrink: 0;
+	width: 32px;
+}
+
+.channelItemName {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.channelItemButton {
+	flex-shrink: 0;
+	width: 32px;
+	height: 32px;
+	opacity: 0.8;
+}
+
+.channelItemRemove {
+	color: #ff2a2a;
 }
 
 .fieldDragItem {

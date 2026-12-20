@@ -2581,6 +2581,34 @@ export interface Locale extends ILocale {
      */
     "addItem": string;
     /**
+     * タイムラインバーを編集
+     */
+    "editTimelineBar": string;
+    /**
+     * アイコンを編集
+     */
+    "editIcon": string;
+    /**
+     * アイコンを選択
+     */
+    "selectIcon": string;
+    /**
+     * 上へ移動
+     */
+    "moveUp": string;
+    /**
+     * 下へ移動
+     */
+    "moveDown": string;
+    /**
+     * タイムラインバーのデフォルトチャンネル
+     */
+    "defaultTimelineBarChannels": string;
+    /**
+     * ユーザーのタイムラインバーに標準で表示するチャンネルを指定します。ユーザーは自分のタイムラインバーから削除したり並べ替えたりできます。
+     */
+    "defaultTimelineBarChannelsDescription": string;
+    /**
      * 並び替え
      */
     "rearrange": string;
