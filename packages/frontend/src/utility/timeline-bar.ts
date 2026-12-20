@@ -83,8 +83,36 @@ export function getDefaultTimelineBarItems(): TimelineBarItem[] {
 	];
 }
 
+/**
+ * 表示するタイムラインバーの並び。
+ * ユーザーが保存した並びがあっても、管理者が指定したデフォルトチャンネルのうち
+ * 「並びに無く、かつユーザーが削除していない」ものは追加する。
+ * 追加する位置は、メニューボタン(リスト/アンテナ/チャンネル)の直前。
+ */
 export function getTimelineBarItems(): TimelineBarItem[] {
-	return prefer.r.timelineBar.value ?? getDefaultTimelineBarItems();
+	const saved = prefer.r.timelineBar.value;
+	if (saved == null) return getDefaultTimelineBarItems();
+
+	const present = new Set(saved.filter(i => i.type === 'channel').map(i => i.targetId));
+	const dismissed = new Set(prefer.r.timelineBarDismissedChannels.value);
+	const missing: TimelineBarItem[] = (instance.defaultTimelineBarChannels ?? [])
+		.filter(c => !present.has(c.channelId) && !dismissed.has(c.channelId))
+		.map(c => ({ type: 'channel' as const, targetId: c.channelId, icon: c.icon }));
+	if (missing.length === 0) return saved;
+
+	const firstMenu = saved.findIndex(i => isTimelineBarMenuType(i.type));
+	const at = firstMenu === -1 ? saved.length : firstMenu;
+	return [...saved.slice(0, at), ...missing, ...saved.slice(at)];
+}
+
+/**
+ * 保存する並びの中に無い管理者のデフォルトチャンネルを、「ユーザーが削除したもの」として記録する値。
+ */
+export function computeDismissedDefaultChannels(items: TimelineBarItem[]): string[] {
+	const present = new Set(items.filter(i => i.type === 'channel').map(i => i.targetId));
+	return (instance.defaultTimelineBarChannels ?? [])
+		.map(c => c.channelId)
+		.filter(id => !present.has(id));
 }
 
 export type TimelineBarTargetCandidate = { id: string; name: string };

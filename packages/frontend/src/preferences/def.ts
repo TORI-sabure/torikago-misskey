@@ -74,6 +74,11 @@ export const PREF_DEF = definePreferences({
 		accountDependent: true,
 		default: null as TimelineBarItem[] | null,
 	},
+	// 管理者が指定したデフォルトチャンネルのうち、ユーザーがタイムラインバーから削除したもの
+	timelineBarDismissedChannels: {
+		accountDependent: true,
+		default: [] as string[],
+	},
 	uploadFolder: {
 		accountDependent: true,
 		default: null as string | null,

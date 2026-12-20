@@ -59,6 +59,7 @@ import {
 	timelineBarMenuTitle,
 	timelineBarMenuTypes,
 	timelineBarTypeTitle,
+	computeDismissedDefaultChannels,
 } from '@/utility/timeline-bar.js';
 import { selectTimelineBarTarget } from '@/utility/timeline-bar-dialogs.js';
 import type { TimelineBarItem, TimelineBarItemType, TimelineBarTargetNames, TimelineBarTargetType } from '@/utility/timeline-bar.js';
@@ -165,12 +166,14 @@ function removeItem(itemId: string) {
 }
 
 function save() {
-	prefer.commit('timelineBar', items.value.map(({ type, targetId, icon }) => {
+	const saved = items.value.map(({ type, targetId, icon }) => {
 		const out: TimelineBarItem = { type };
 		if (targetId != null) out.targetId = targetId;
 		if (icon != null) out.icon = icon;
 		return out;
-	}));
+	});
+	prefer.commit('timelineBar', saved);
+	prefer.commit('timelineBarDismissedChannels', computeDismissedDefaultChannels(saved));
 	os.success();
 	windowEl.value?.close();
 }
