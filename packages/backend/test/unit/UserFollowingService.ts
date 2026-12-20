@@ -111,6 +111,11 @@ describe('Undo / Reject が元の Follow アクティビティの ID を参照�
 	const queue = mockDeep<QueueService>();
 	const cache = mockDeep<CacheService>();
 	const blocking = mockDeep<UserBlockingService>();
+	// invalidateRecommendationRelationships が使う Redis パイプライン（チェーン可能なモック）
+	const redisPipeline = { del: vi.fn(), incr: vi.fn(), exec: vi.fn(async () => []) };
+	redisPipeline.del.mockReturnValue(redisPipeline);
+	redisPipeline.incr.mockReturnValue(redisPipeline);
+	const redis = { pipeline: vi.fn(() => redisPipeline) };
 
 	const localUser = {
 		id: 'local', host: null, uri: null, inbox: null, sharedInbox: null, movedToUri: null,
@@ -149,6 +154,7 @@ describe('Undo / Reject が元の Follow アクティビティの ID を参照�
 				{ provide: QueueService, useValue: queue },
 				{ provide: CacheService, useValue: cache },
 				{ provide: 'UserBlockingService', useValue: blocking },
+				{ provide: DI.redis, useValue: redis },
 			],
 		}).useMocker(() => mockDeep()).compile();
 		service = module.get(UserFollowingService);
