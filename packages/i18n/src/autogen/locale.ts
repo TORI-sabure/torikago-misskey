@@ -2585,9 +2585,21 @@ export interface Locale extends ILocale {
      */
     "editTimelineBar": string;
     /**
-     * Tabler Iconsのアイコン名を入力してください（例: star）
+     * アイコンを編集
      */
-    "timelineBarIconDescription": string;
+    "editIcon": string;
+    /**
+     * アイコンを選択
+     */
+    "selectIcon": string;
+    /**
+     * 上へ移動
+     */
+    "moveUp": string;
+    /**
+     * 下へ移動
+     */
+    "moveDown": string;
     /**
      * タイムラインバーのデフォルトチャンネル
      */

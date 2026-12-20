@@ -70,16 +70,6 @@ export function timelineBarTypeTitle(type: TimelineBarItemType): string {
 }
 
 /**
- * ユーザーが入力したアイコン名を Tabler Icons のクラス名("ti ti-xxx")に揃える。
- * `star` / `ti-star` / `ti ti-star` のいずれの書き方も受け付ける。不正な値は null。
- */
-export function normalizeTablerIcon(input: string): string | null {
-	const name = input.trim().replace(/^ti\s+/, '').replace(/^ti-/, '');
-	if (!/^[a-z0-9-]+$/.test(name)) return null;
-	return `ti ti-${name}`;
-}
-
-/**
  * ユーザーがタイムラインバーを編集していないときの並び。
  * 従来のバー(ピン留めしたリスト → 基本のタイムライン → リスト/アンテナ/チャンネルのメニュー)に、
  * サーバー管理者が指定したデフォルトチャンネルを加えたもの。
@@ -97,10 +87,13 @@ export function getTimelineBarItems(): TimelineBarItem[] {
 	return prefer.r.timelineBar.value ?? getDefaultTimelineBarItems();
 }
 
+export type TimelineBarTargetCandidate = { id: string; name: string };
+
 /**
- * タイムラインバーに追加できる(まだ持っていない)リスト・アンテナ・チャンネルの候補。
+ * タイムラインバーに置けるリスト・アンテナ・チャンネルの候補。
+ * チャンネルは、お気に入り・フォロー中・自分が作成したもの(featured を含めるかは includeFeatured)。
  */
-export async function fetchTimelineBarTargetCandidates(type: TimelineBarTargetType): Promise<{ id: string; name: string }[]> {
+export async function fetchTimelineBarTargetCandidates(type: TimelineBarTargetType, opts: { includeFeatured?: boolean } = {}): Promise<TimelineBarTargetCandidate[]> {
 	switch (type) {
 		case 'list': {
 			return (await userListsCache.fetch()).map(l => ({ id: l.id, name: l.name }));
@@ -109,12 +102,16 @@ export async function fetchTimelineBarTargetCandidates(type: TimelineBarTargetTy
 			return (await antennasCache.fetch()).map(a => ({ id: a.id, name: a.name }));
 		}
 		case 'channel': {
-			const [favorites, owned] = await Promise.all([
+			const results = await Promise.all([
 				favoritedChannelsCache.fetch(),
+				misskeyApi('channels/followed', { limit: 100 }),
 				misskeyApi('channels/owned', { limit: 100 }),
+				opts.includeFeatured ? misskeyApi('channels/featured', {}) : [],
 			]);
 			const channels = new Map<string, string>();
-			for (const c of [...favorites, ...owned]) channels.set(c.id, c.name);
+			for (const list of results) {
+				for (const c of list) channels.set(c.id, c.name);
+			}
 			return [...channels].map(([id, name]) => ({ id, name }));
 		}
 	}

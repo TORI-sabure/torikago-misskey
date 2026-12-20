@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: syuilo and misskey-project
 SPDX-License-Identifier: AGPL-3.0-only
 -->
 
-<!-- 設定 → 環境設定 → ナビゲーションバー (pages/settings/navbar.vue) と同じUIで、タイムラインバーを編集するダイアログ -->
+<!-- 設定 → 環境設定 → ナビゲーションバー (pages/settings/navbar.vue) を元にした、タイムラインバーを編集するダイアログ -->
 <template>
 <MkModalWindow
 	ref="windowEl"
@@ -18,23 +18,16 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<MkLoading v-if="fetching"/>
 		<div v-else class="_gaps_m">
 			<MkContainer :showHeader="false">
-				<MkDraggable
-					v-model="items"
-					direction="vertical"
-					manualDragStart
-				>
-					<template #default="{ item, dragStart }">
-						<div :class="$style.item">
-							<button class="_button" :class="$style.itemHandle" tabindex="-1" :draggable="true" @dragstart.stop="dragStart"><i class="ti ti-menu"></i></button>
-							<button v-if="isTimelineBarTargetType(item.type)" class="_button" :class="$style.itemIconButton" :title="i18n.ts.icon" @click="editIcon(item.id)">
-								<i class="ti-fw" :class="[$style.itemIcon, iconOf(item)]"></i>
-							</button>
-							<i v-else class="ti-fw" :class="[$style.itemIcon, iconOf(item)]"></i>
-							<span :class="$style.itemText">{{ titleOf(item) }}</span>
-							<button class="_button" :class="$style.itemRemove" @click="removeItem(item.id)"><i class="ti ti-x"></i></button>
-						</div>
-					</template>
-				</MkDraggable>
+				<div v-for="(item, index) in items" :key="item.id" :class="$style.item">
+					<div :class="$style.itemMove">
+						<button class="_button" :class="$style.itemMoveButton" :disabled="index === 0" :title="i18n.ts.moveUp" @click="moveItem(index, -1)"><i class="ti ti-chevron-up"></i></button>
+						<button class="_button" :class="$style.itemMoveButton" :disabled="index === items.length - 1" :title="i18n.ts.moveDown" @click="moveItem(index, 1)"><i class="ti ti-chevron-down"></i></button>
+					</div>
+					<i class="ti-fw" :class="[$style.itemIcon, iconOf(item)]"></i>
+					<span :class="$style.itemText">{{ titleOf(item) }}</span>
+					<button v-if="isTimelineBarTargetType(item.type)" class="_button" :class="$style.itemButton" :title="i18n.ts.edit" @click="editTarget(item.id)"><i class="ti ti-pencil"></i></button>
+					<button class="_button" :class="[$style.itemButton, $style.itemRemove]" :title="i18n.ts.remove" @click="removeItem(item.id)"><i class="ti ti-x"></i></button>
+				</div>
 			</MkContainer>
 			<div class="_buttons">
 				<MkButton @click="addItem"><i class="ti ti-plus"></i> {{ i18n.ts.addItem }}</MkButton>
@@ -52,24 +45,22 @@ import MkModalWindow from '@/components/MkModalWindow.vue';
 import MkLoading from '@/components/global/MkLoading.vue';
 import MkButton from '@/components/MkButton.vue';
 import MkContainer from '@/components/MkContainer.vue';
-import MkDraggable from '@/components/MkDraggable.vue';
 import * as os from '@/os.js';
 import { i18n } from '@/i18n.js';
 import { prefer } from '@/preferences.js';
 import { genId } from '@/utility/id.js';
 import { availableBasicTimelines, basicTimelineLabel } from '@/timelines.js';
 import {
-	fetchTimelineBarTargetCandidates,
 	fetchTimelineBarTargetNames,
 	getDefaultTimelineBarItems,
 	getTimelineBarItems,
 	isTimelineBarTargetType,
-	normalizeTablerIcon,
 	timelineBarDefaultIcon,
 	timelineBarMenuTitle,
 	timelineBarMenuTypes,
 	timelineBarTypeTitle,
 } from '@/utility/timeline-bar.js';
+import { selectTimelineBarTarget } from '@/utility/timeline-bar-dialogs.js';
 import type { TimelineBarItem, TimelineBarItemType, TimelineBarTargetNames, TimelineBarTargetType } from '@/utility/timeline-bar.js';
 
 const emit = defineEmits<{
@@ -105,6 +96,14 @@ function titleOf(item: TimelineBarItem): string {
 	return timelineBarTypeTitle(item.type);
 }
 
+function moveItem(index: number, delta: -1 | 1) {
+	const to = index + delta;
+	if (to < 0 || to >= items.value.length) return;
+	const next = [...items.value];
+	[next[index], next[to]] = [next[to], next[index]];
+	items.value = next;
+}
+
 async function addItem() {
 	const has = (type: TimelineBarItemType) => items.value.some(i => i.type === type);
 
@@ -127,48 +126,38 @@ async function addItem() {
 	}
 }
 
-async function addTarget(type: TimelineBarTargetType) {
-	const added = new Set(items.value.filter(i => i.type === type).map(i => i.targetId));
-	const candidates = (await fetchTimelineBarTargetCandidates(type)).filter(c => !added.has(c.id));
-	if (candidates.length === 0) {
-		os.alert({ type: 'info', text: i18n.ts.nothing });
-		return;
-	}
-
-	const { canceled, result: targetId } = await os.select({
-		title: type === 'list' ? i18n.ts.selectList : type === 'antenna' ? i18n.ts.selectAntenna : i18n.ts.selectChannel,
-		items: candidates.map(c => ({ value: c.id, label: c.name })),
-	});
-	if (canceled || targetId == null) return;
-
-	names.value[type][targetId] = candidates.find(c => c.id === targetId)?.name ?? '';
-	items.value = [...items.value, { id: genId(), type, targetId }];
+function targetIdsOf(type: TimelineBarTargetType, exceptItemId?: string): string[] {
+	return items.value
+		.filter(i => i.type === type && i.id !== exceptItemId && i.targetId != null)
+		.map(i => i.targetId as string);
 }
 
-async function editIcon(itemId: string) {
+async function addTarget(type: TimelineBarTargetType) {
+	const result = await selectTimelineBarTarget({ type, excludeIds: targetIdsOf(type) });
+	if (result == null) return;
+
+	names.value[type][result.targetId] = result.name;
+	items.value = [...items.value, { id: genId(), type, targetId: result.targetId, icon: result.icon }];
+}
+
+// 「○○を選択」の画面を開き直して、対象とアイコンを変更する
+async function editTarget(itemId: string) {
 	const item = items.value.find(i => i.id === itemId);
-	if (item == null) return;
+	if (item == null || !isTimelineBarTargetType(item.type)) return;
 
-	const { canceled, result } = await os.inputText({
-		title: i18n.ts.icon,
-		text: i18n.ts.timelineBarIconDescription,
-		default: iconOf(item).replace(/^ti ti-/, ''),
-		placeholder: 'star',
+	const type = item.type;
+	const result = await selectTimelineBarTarget({
+		type,
+		excludeIds: targetIdsOf(type, itemId),
+		initialTargetId: item.targetId,
+		initialTargetName: item.targetId != null ? names.value[type][item.targetId] : undefined,
+		initialIcon: iconOf(item),
 	});
-	if (canceled || result == null) return;
+	if (result == null) return;
 
-	// 空にしたときはデフォルトのアイコンに戻す
-	if (result.trim() === '') {
-		item.icon = undefined;
-		return;
-	}
-
-	const icon = normalizeTablerIcon(result);
-	if (icon == null) {
-		os.alert({ type: 'error', text: i18n.ts.invalidValue });
-		return;
-	}
-	item.icon = icon;
+	names.value[type][result.targetId] = result.name;
+	item.targetId = result.targetId;
+	item.icon = result.icon;
 }
 
 function removeItem(itemId: string) {
@@ -198,45 +187,54 @@ function onClose() {
 
 <style lang="scss" module>
 .item {
-	position: relative;
-	display: block;
-	line-height: 2.85rem;
-	text-overflow: ellipsis;
-	overflow: hidden;
-	white-space: nowrap;
+	display: flex;
+	align-items: center;
+	min-height: 2.85rem;
+	padding: 2px 0;
 	color: var(--MI_THEME-navFg);
 }
 
+.itemMove {
+	display: flex;
+	flex-direction: column;
+	margin: 0 4px 0 8px;
+}
+
+.itemMoveButton {
+	width: 28px;
+	height: 18px;
+	opacity: 0.6;
+
+	&:disabled {
+		opacity: 0.2;
+		cursor: default;
+	}
+}
+
 .itemIcon {
-	position: relative;
+	flex-shrink: 0;
 	width: 32px;
 	margin-right: 8px;
 }
 
-.itemIconButton {
-	color: inherit;
-}
-
 .itemText {
-	position: relative;
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 	font-size: 0.9em;
 }
 
-.itemRemove {
-	position: absolute;
-	z-index: 10000;
+.itemButton {
+	flex-shrink: 0;
 	width: 32px;
 	height: 32px;
-	color: #ff2a2a;
-	right: 8px;
 	opacity: 0.8;
 }
 
-.itemHandle {
-	cursor: move;
-	width: 32px;
-	height: 32px;
-	margin: 0 8px;
-	opacity: 0.5;
+.itemRemove {
+	margin-right: 8px;
+	color: #ff2a2a;
 }
 </style>

@@ -122,10 +122,15 @@ SPDX-License-Identifier: AGPL-3.0-only
 						<div class="_gaps">
 							<MkInfo><SearchText>{{ i18n.ts.defaultTimelineBarChannelsDescription }}</SearchText></MkInfo>
 
-							<div v-for="c in defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels" :key="c.channelId" :class="$style.channelItem">
-								<button class="_button" :class="$style.channelItemIcon" :title="i18n.ts.icon" @click="editDefaultChannelIcon(c.channelId)"><i class="ti-fw" :class="c.icon"></i></button>
+							<div v-for="(c, index) in defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels" :key="c.channelId" :class="$style.channelItem">
+								<div :class="$style.channelItemMove">
+									<button class="_button" :class="$style.channelItemMoveButton" :disabled="index === 0" :title="i18n.ts.moveUp" @click="moveDefaultChannel(index, -1)"><i class="ti ti-chevron-up"></i></button>
+									<button class="_button" :class="$style.channelItemMoveButton" :disabled="index === defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.length - 1" :title="i18n.ts.moveDown" @click="moveDefaultChannel(index, 1)"><i class="ti ti-chevron-down"></i></button>
+								</div>
+								<i class="ti-fw" :class="[$style.channelItemIcon, c.icon]"></i>
 								<span :class="$style.channelItemName">{{ defaultChannelNames[c.channelId] ?? c.channelId }}</span>
-								<button class="_button" :class="$style.channelItemRemove" @click="removeDefaultChannel(c.channelId)"><i class="ti ti-x"></i></button>
+								<button class="_button" :class="$style.channelItemButton" :title="i18n.ts.edit" @click="editDefaultChannel(c.channelId)"><i class="ti ti-pencil"></i></button>
+								<button class="_button" :class="[$style.channelItemButton, $style.channelItemRemove]" :title="i18n.ts.remove" @click="removeDefaultChannel(c.channelId)"><i class="ti ti-x"></i></button>
 							</div>
 
 							<div>
@@ -425,7 +430,7 @@ import MkFolder from '@/components/MkFolder.vue';
 import { useForm } from '@/composables/use-form.js';
 import MkFormFooter from '@/components/MkFormFooter.vue';
 import MkRadios from '@/components/MkRadios.vue';
-import { normalizeTablerIcon } from '@/utility/timeline-bar.js';
+import { selectTimelineBarTarget } from '@/utility/timeline-bar-dialogs.js';
 
 const meta = await misskeyApi('admin/meta');
 
@@ -484,48 +489,44 @@ for (const c of meta.defaultTimelineBarChannels) {
 }
 
 async function addDefaultChannel() {
-	const { canceled, result: query } = await os.inputText({
-		title: i18n.ts.findChannel,
-		default: '',
-		minLength: 1,
+	const result = await selectTimelineBarTarget({
+		type: 'channel',
+		excludeIds: defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.map(c => c.channelId),
+		includeFeatured: true,
 	});
-	if (canceled || query == null) return;
+	if (result == null) return;
 
-	const added = new Set(defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.map(c => c.channelId));
-	const found = (await misskeyApi('channels/search', { query, type: 'nameOnly', limit: 30 })).filter(c => !added.has(c.id));
-	if (found.length === 0) {
-		os.alert({ type: 'info', text: i18n.ts.notFound });
-		return;
-	}
-
-	const { canceled: selectCanceled, result: channelId } = await os.select({
-		title: i18n.ts.selectChannel,
-		items: found.map(c => ({ value: c.id, label: c.name })),
-	});
-	if (selectCanceled || channelId == null) return;
-
-	defaultChannelNames.value[channelId] = found.find(c => c.id === channelId)?.name ?? channelId;
-	defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.push({ channelId, icon: 'ti ti-device-tv' });
+	defaultChannelNames.value[result.targetId] = result.name;
+	defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.push({ channelId: result.targetId, icon: result.icon });
 }
 
-async function editDefaultChannelIcon(channelId: string) {
+// 「チャンネルを選択」の画面を開き直して、チャンネルとアイコンを変更する
+async function editDefaultChannel(channelId: string) {
 	const channel = defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.find(c => c.channelId === channelId);
 	if (channel == null) return;
 
-	const { canceled, result } = await os.inputText({
-		title: i18n.ts.icon,
-		text: i18n.ts.timelineBarIconDescription,
-		default: channel.icon.replace(/^ti ti-/, ''),
-		placeholder: 'device-tv',
+	const result = await selectTimelineBarTarget({
+		type: 'channel',
+		excludeIds: defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.filter(c => c.channelId !== channelId).map(c => c.channelId),
+		initialTargetId: channel.channelId,
+		initialTargetName: defaultChannelNames.value[channel.channelId],
+		initialIcon: channel.icon,
+		includeFeatured: true,
 	});
-	if (canceled || result == null) return;
+	if (result == null) return;
 
-	const icon = normalizeTablerIcon(result);
-	if (icon == null) {
-		os.alert({ type: 'error', text: i18n.ts.invalidValue });
-		return;
-	}
-	channel.icon = icon;
+	defaultChannelNames.value[result.targetId] = result.name;
+	channel.channelId = result.targetId;
+	channel.icon = result.icon;
+}
+
+function moveDefaultChannel(index: number, delta: -1 | 1) {
+	const list = defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels;
+	const to = index + delta;
+	if (to < 0 || to >= list.length) return;
+	const next = [...list];
+	[next[index], next[to]] = [next[to], next[index]];
+	defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels = next;
 }
 
 function removeDefaultChannel(channelId: string) {
@@ -644,12 +645,28 @@ definePage(() => ({
 .channelItem {
 	display: flex;
 	align-items: center;
-	gap: 8px;
+	gap: 4px;
+}
+
+.channelItemMove {
+	display: flex;
+	flex-direction: column;
+}
+
+.channelItemMoveButton {
+	width: 28px;
+	height: 18px;
+	opacity: 0.6;
+
+	&:disabled {
+		opacity: 0.2;
+		cursor: default;
+	}
 }
 
 .channelItemIcon {
+	flex-shrink: 0;
 	width: 32px;
-	height: 32px;
 }
 
 .channelItemName {
@@ -660,11 +677,15 @@ definePage(() => ({
 	white-space: nowrap;
 }
 
-.channelItemRemove {
+.channelItemButton {
+	flex-shrink: 0;
 	width: 32px;
 	height: 32px;
-	color: #ff2a2a;
 	opacity: 0.8;
+}
+
+.channelItemRemove {
+	color: #ff2a2a;
 }
 
 .fieldDragItem {

@@ -14,8 +14,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 			ref="tlComponent"
 			:key="src + withRenotes + withReplies + onlyFiles + withSensitive"
 			:class="$style.tl"
-			:src="(src.split(':')[0] as (BasicTimelineType | 'list'))"
-			:list="src.split(':')[1]"
+			:src="(src.split(':')[0] as (BasicTimelineType | 'list' | 'antenna' | 'channel'))"
+			:list="src.startsWith('list:') ? src.split(':')[1] : undefined"
+			:antenna="src.startsWith('antenna:') ? src.split(':')[1] : undefined"
+			:channel="src.startsWith('channel:') ? src.split(':')[1] : undefined"
 			:withRenotes="withRenotes"
 			:withReplies="withReplies"
 			:withSensitive="withSensitive"
@@ -47,18 +49,17 @@ import { miLocalStorage } from '@/local-storage.js';
 import { availableBasicTimelines, hasWithReplies, isAvailableBasicTimeline, isBasicTimeline, basicTimelineIconClass, recommendedTimelineAccessChecked } from '@/timelines.js';
 import { prefer } from '@/preferences.js';
 import { lang } from '@@/js/config.js';
-import { useRouter } from '@/router.js';
 import {
 	fetchTimelineBarTargetNames,
 	getTimelineBarItems,
 	isTimelineBarMenuType,
+	isTimelineBarTargetType,
 	timelineBarDefaultIcon,
 	timelineBarMenuTitle,
 } from '@/utility/timeline-bar.js';
 import type { TimelineBarTargetNames } from '@/utility/timeline-bar.js';
 
 const tlComponent = useTemplateRef('tlComponent');
-const router = useRouter();
 
 const mutualTimelineTexts: Record<string, { title: string; description: string }> = {
 	'en-US': {
@@ -138,7 +139,7 @@ const recommendedTimelineTexts: Record<string, { title: string; description: str
 
 const recommendedTimelineText = recommendedTimelineTexts[lang] ?? recommendedTimelineTexts['en-US']!;
 
-type TimelinePageSrc = BasicTimelineType | `list:${string}`;
+type TimelinePageSrc = BasicTimelineType | `list:${string}` | `antenna:${string}` | `channel:${string}`;
 
 const srcWhenNotSignin = ref<'local' | 'global'>(isAvailableBasicTimeline('local') ? 'local' : 'global');
 const src = computed<TimelinePageSrc>({
@@ -393,7 +394,16 @@ const timelineBarTargetNames = ref<TimelineBarTargetNames>({ list: {}, antenna: 
 watch(timelineBarItems, async (items) => {
 	if (!$i) return;
 	timelineBarTargetNames.value = await fetchTimelineBarTargetNames(items);
+	switchTlIfTargetMissing();
 }, { immediate: true });
+
+// 表示中のリスト・アンテナ・チャンネルが、削除されたなどでバーから無くなったときは基本のタイムラインに戻す
+function switchTlIfTargetMissing() {
+	const [type, id] = src.value.split(':');
+	if (id == null || !isTimelineBarTargetType(type)) return;
+	if (timelineBarTargetNames.value[type][id] != null) return;
+	src.value = availableBasicTimelines()[0];
+}
 
 const headerTabs = computed(() => timelineBarItems.value.flatMap((item): Tab[] => {
 	const type = item.type;
@@ -410,7 +420,6 @@ const headerTabs = computed(() => timelineBarItems.value.flatMap((item): Tab[] =
 
 	if (isTimelineBarMenuType(type)) {
 		return [{
-			key: `menu:${type}`,
 			title: timelineBarMenuTitle(type),
 			icon: timelineBarDefaultIcon(type),
 			iconOnly: true,
@@ -424,14 +433,7 @@ const headerTabs = computed(() => timelineBarItems.value.flatMap((item): Tab[] =
 	if (title == null) return [];
 	const icon = item.icon ?? timelineBarDefaultIcon(type);
 
-	switch (type) {
-		case 'list':
-			return [{ key: `list:${targetId}`, title, icon, iconOnly: true }];
-		case 'antenna':
-			return [{ key: `antenna:${targetId}`, title, icon, iconOnly: true, onClick: () => { router.pushByPath(`/timeline/antenna/${targetId}`); } }];
-		case 'channel':
-			return [{ key: `channel:${targetId}`, title, icon, iconOnly: true, onClick: () => { router.pushByPath(`/channels/${targetId}`); } }];
-	}
+	return [{ key: `${type}:${targetId}`, title, icon, iconOnly: true }];
 }));
 
 const headerTabsWhenNotLogin = computed(() => [...availableBasicTimelines().map(tl => ({
