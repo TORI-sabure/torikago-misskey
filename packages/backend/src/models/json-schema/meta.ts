@@ -328,6 +328,18 @@ export const packedMetaDetailedOnlySchema = {
 	type: 'object',
 	optional: false, nullable: false,
 	properties: {
+		defaultTimelineBarChannels: {
+			type: 'array',
+			optional: false, nullable: false,
+			items: {
+				type: 'object',
+				optional: false, nullable: false,
+				properties: {
+					channelId: { type: 'string', optional: false, nullable: false, format: 'id' },
+					icon: { type: 'string', optional: false, nullable: false },
+				},
+			},
+		},
 		features: {
 			type: 'object',
 			optional: true, nullable: false,

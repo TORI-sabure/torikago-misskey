@@ -2581,6 +2581,22 @@ export interface Locale extends ILocale {
      */
     "addItem": string;
     /**
+     * タイムラインバーを編集
+     */
+    "editTimelineBar": string;
+    /**
+     * Tabler Iconsのアイコン名を入力してください（例: star）
+     */
+    "timelineBarIconDescription": string;
+    /**
+     * タイムラインバーのデフォルトチャンネル
+     */
+    "defaultTimelineBarChannels": string;
+    /**
+     * ユーザーのタイムラインバーに標準で表示するチャンネルを指定します。ユーザーは自分のタイムラインバーから削除したり並べ替えたりできます。
+     */
+    "defaultTimelineBarChannelsDescription": string;
+    /**
      * 並び替え
      */
     "rearrange": string;

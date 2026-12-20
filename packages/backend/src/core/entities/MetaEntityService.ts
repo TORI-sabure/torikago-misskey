@@ -161,6 +161,7 @@ export class MetaEntityService {
 			cacheRemoteSensitiveFiles: instance.cacheRemoteSensitiveFiles,
 			requireSetup: this.meta.rootUserId == null,
 			proxyAccountName: proxyAccount.username,
+			defaultTimelineBarChannels: instance.defaultTimelineBarChannels,
 			features: {
 				localTimeline: instance.policies.ltlAvailable,
 				globalTimeline: instance.policies.gtlAvailable,

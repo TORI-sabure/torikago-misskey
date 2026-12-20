@@ -426,6 +426,18 @@ export const meta = {
 				type: 'boolean',
 				optional: false, nullable: false,
 			},
+			defaultTimelineBarChannels: {
+				type: 'array',
+				optional: false, nullable: false,
+				items: {
+					type: 'object',
+					optional: false, nullable: false,
+					properties: {
+						channelId: { type: 'string', optional: false, nullable: false, format: 'id' },
+						icon: { type: 'string', optional: false, nullable: false },
+					},
+				},
+			},
 			abuseReportReasons: {
 				type: 'array',
 				optional: false, nullable: false,
@@ -792,6 +804,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				recommendedTimelineForcedWords: instance.recommendedTimelineForcedWords,
 				recommendedTimelineSettings: instance.recommendedTimelineSettings,
 				hashtagSearchPartialMatch: instance.hashtagSearchPartialMatch,
+				defaultTimelineBarChannels: instance.defaultTimelineBarChannels,
 				abuseReportReasons: getAbuseReportReasons(instance.abuseReportReasons),
 				perLocalUserUserTimelineCacheMax: instance.perLocalUserUserTimelineCacheMax,
 				perRemoteUserUserTimelineCacheMax: instance.perRemoteUserUserTimelineCacheMax,

@@ -111,6 +111,30 @@ SPDX-License-Identifier: AGPL-3.0-only
 					</MkFolder>
 				</SearchMarker>
 
+				<SearchMarker v-slot="slotProps" :keywords="['timeline', 'channel', 'default']">
+					<MkFolder :defaultOpen="slotProps.isParentOfTarget">
+						<template #icon><SearchIcon><i class="ti ti-device-tv"></i></SearchIcon></template>
+						<template #label><SearchLabel>{{ i18n.ts.defaultTimelineBarChannels }}</SearchLabel></template>
+						<template v-if="defaultTimelineBarChannelsForm.modified.value" #footer>
+							<MkFormFooter :form="defaultTimelineBarChannelsForm"/>
+						</template>
+
+						<div class="_gaps">
+							<MkInfo><SearchText>{{ i18n.ts.defaultTimelineBarChannelsDescription }}</SearchText></MkInfo>
+
+							<div v-for="c in defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels" :key="c.channelId" :class="$style.channelItem">
+								<button class="_button" :class="$style.channelItemIcon" :title="i18n.ts.icon" @click="editDefaultChannelIcon(c.channelId)"><i class="ti-fw" :class="c.icon"></i></button>
+								<span :class="$style.channelItemName">{{ defaultChannelNames[c.channelId] ?? c.channelId }}</span>
+								<button class="_button" :class="$style.channelItemRemove" @click="removeDefaultChannel(c.channelId)"><i class="ti ti-x"></i></button>
+							</div>
+
+							<div>
+								<MkButton @click="addDefaultChannel"><i class="ti ti-plus"></i> {{ i18n.ts.add }}</MkButton>
+							</div>
+						</div>
+					</MkFolder>
+				</SearchMarker>
+
 				<SearchMarker v-slot="slotProps" :keywords="['serviceWorker']">
 					<MkFolder :defaultOpen="slotProps.isParentOfTarget">
 						<template #icon><SearchIcon><i class="ti ti-world-cog"></i></SearchIcon></template>
@@ -385,7 +409,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import MkSwitch from '@/components/MkSwitch.vue';
 import MkInput from '@/components/MkInput.vue';
 import MkTextarea from '@/components/MkTextarea.vue';
@@ -401,6 +425,7 @@ import MkFolder from '@/components/MkFolder.vue';
 import { useForm } from '@/composables/use-form.js';
 import MkFormFooter from '@/components/MkFormFooter.vue';
 import MkRadios from '@/components/MkRadios.vue';
+import { normalizeTablerIcon } from '@/utility/timeline-bar.js';
 
 const meta = await misskeyApi('admin/meta');
 
@@ -441,6 +466,71 @@ const pinnedUsersForm = useForm({
 	});
 	fetchInstance(true);
 });
+
+const defaultTimelineBarChannelsForm = useForm({
+	defaultTimelineBarChannels: meta.defaultTimelineBarChannels.map(c => ({ channelId: c.channelId, icon: c.icon })),
+}, async (state) => {
+	await os.apiWithDialog('admin/update-meta', {
+		defaultTimelineBarChannels: state.defaultTimelineBarChannels,
+	});
+	fetchInstance(true);
+});
+
+const defaultChannelNames = ref<Record<string, string>>({});
+for (const c of meta.defaultTimelineBarChannels) {
+	misskeyApi('channels/show', { channelId: c.channelId }).then(channel => {
+		defaultChannelNames.value[channel.id] = channel.name;
+	}).catch(() => {});
+}
+
+async function addDefaultChannel() {
+	const { canceled, result: query } = await os.inputText({
+		title: i18n.ts.findChannel,
+		default: '',
+		minLength: 1,
+	});
+	if (canceled || query == null) return;
+
+	const added = new Set(defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.map(c => c.channelId));
+	const found = (await misskeyApi('channels/search', { query, type: 'nameOnly', limit: 30 })).filter(c => !added.has(c.id));
+	if (found.length === 0) {
+		os.alert({ type: 'info', text: i18n.ts.notFound });
+		return;
+	}
+
+	const { canceled: selectCanceled, result: channelId } = await os.select({
+		title: i18n.ts.selectChannel,
+		items: found.map(c => ({ value: c.id, label: c.name })),
+	});
+	if (selectCanceled || channelId == null) return;
+
+	defaultChannelNames.value[channelId] = found.find(c => c.id === channelId)?.name ?? channelId;
+	defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.push({ channelId, icon: 'ti ti-device-tv' });
+}
+
+async function editDefaultChannelIcon(channelId: string) {
+	const channel = defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.find(c => c.channelId === channelId);
+	if (channel == null) return;
+
+	const { canceled, result } = await os.inputText({
+		title: i18n.ts.icon,
+		text: i18n.ts.timelineBarIconDescription,
+		default: channel.icon.replace(/^ti ti-/, ''),
+		placeholder: 'device-tv',
+	});
+	if (canceled || result == null) return;
+
+	const icon = normalizeTablerIcon(result);
+	if (icon == null) {
+		os.alert({ type: 'error', text: i18n.ts.invalidValue });
+		return;
+	}
+	channel.icon = icon;
+}
+
+function removeDefaultChannel(channelId: string) {
+	defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels = defaultTimelineBarChannelsForm.state.defaultTimelineBarChannels.filter(c => c.channelId !== channelId);
+}
 
 const serviceWorkerForm = useForm({
 	enableServiceWorker: meta.enableServiceWorker,
@@ -549,6 +639,32 @@ definePage(() => ({
 
 .metadataRoot {
 	container-type: inline-size;
+}
+
+.channelItem {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.channelItemIcon {
+	width: 32px;
+	height: 32px;
+}
+
+.channelItemName {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.channelItemRemove {
+	width: 32px;
+	height: 32px;
+	color: #ff2a2a;
+	opacity: 0.8;
 }
 
 .fieldDragItem {

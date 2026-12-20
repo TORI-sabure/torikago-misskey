@@ -5678,6 +5678,11 @@ export type components = {
             federation: 'all' | 'specified' | 'none';
         };
         MetaDetailedOnly: {
+            defaultTimelineBarChannels: {
+                /** Format: id */
+                channelId: string;
+                icon: string;
+            }[];
             features?: {
                 registration: boolean;
                 emailRequiredForSignup: boolean;
@@ -9835,6 +9840,11 @@ export interface operations {
                         recommendedTimelineForcedWords: string[];
                         recommendedTimelineSettings: Record<string, never>;
                         hashtagSearchPartialMatch: boolean;
+                        defaultTimelineBarChannels: {
+                            /** Format: id */
+                            channelId: string;
+                            icon: string;
+                        }[];
                         abuseReportReasons: string[];
                         perLocalUserUserTimelineCacheMax: number;
                         perRemoteUserUserTimelineCacheMax: number;
@@ -13385,6 +13395,11 @@ export interface operations {
                     recommendedTimelineForcedWords?: string[];
                     recommendedTimelineSettings?: Record<string, never>;
                     hashtagSearchPartialMatch?: boolean;
+                    defaultTimelineBarChannels?: {
+                        /** Format: misskey:id */
+                        channelId: string;
+                        icon: string;
+                    }[];
                     abuseReportReasons?: string[];
                     perLocalUserUserTimelineCacheMax?: number;
                     perRemoteUserUserTimelineCacheMax?: number;

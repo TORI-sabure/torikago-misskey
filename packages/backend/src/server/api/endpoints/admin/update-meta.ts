@@ -164,6 +164,18 @@ export const paramDef = {
 		recommendedTimelineForcedWords: { type: 'array', maxItems: 100, items: { type: 'string', minLength: 1, maxLength: 64 } },
 		recommendedTimelineSettings: { type: 'object' },
 		hashtagSearchPartialMatch: { type: 'boolean' },
+		defaultTimelineBarChannels: {
+			type: 'array',
+			maxItems: 20,
+			items: {
+				type: 'object',
+				properties: {
+					channelId: { type: 'string', format: 'misskey:id' },
+					icon: { type: 'string', pattern: '^ti ti-[a-z0-9-]+$', maxLength: 64 },
+				},
+				required: ['channelId', 'icon'],
+			},
+		},
 		abuseReportReasons: { type: 'array', minItems: 1, maxItems: 20, uniqueItems: true, items: { type: 'string', minLength: 1, maxLength: 512 } },
 		perLocalUserUserTimelineCacheMax: { type: 'integer' },
 		perRemoteUserUserTimelineCacheMax: { type: 'integer' },
@@ -707,6 +719,16 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 			if (ps.recommendedTimelineSettings !== undefined) {
 				set.recommendedTimelineSettings = ps.recommendedTimelineSettings;
+			}
+
+			if (ps.defaultTimelineBarChannels !== undefined) {
+				// 重複するチャンネルは先に指定されたものだけを残す
+				const seen = new Set<string>();
+				set.defaultTimelineBarChannels = ps.defaultTimelineBarChannels.filter(c => {
+					if (seen.has(c.channelId)) return false;
+					seen.add(c.channelId);
+					return true;
+				});
 			}
 
 			if (ps.hashtagSearchPartialMatch !== undefined) {
