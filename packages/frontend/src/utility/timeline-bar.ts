@@ -8,7 +8,7 @@ import { prefer } from '@/preferences.js';
 import { i18n } from '@/i18n.js';
 import { antennasCache, favoritedChannelsCache, userListsCache } from '@/cache.js';
 import { misskeyApi } from '@/utility/misskey-api.js';
-import { basicTimelineIconClass, basicTimelineLabel, basicTimelineTypes, isBasicTimeline } from '@/timelines.js';
+import { basicTimelineIconClass, basicTimelineLabel, basicTimelineTypes, isAvailableBasicTimeline, isBasicTimeline } from '@/timelines.js';
 import type { BasicTimelineType } from '@/timelines.js';
 
 // 「リスト」「アンテナ」「チャンネル」の一覧を開くメニューボタン
@@ -89,7 +89,16 @@ export function getDefaultTimelineBarItems(): TimelineBarItem[] {
  * 「並びに無く、かつユーザーが削除していない」ものは追加する。
  * 追加する位置は、メニューボタン(リスト/アンテナ/チャンネル)の直前。
  */
+// ロールなどで閲覧できないタイムラインは、バーにも編集画面にも出さない
+function withoutUnavailableBasicTimelines(items: TimelineBarItem[]): TimelineBarItem[] {
+	return items.filter(i => !isBasicTimeline(i.type) || isAvailableBasicTimeline(i.type));
+}
+
 export function getTimelineBarItems(): TimelineBarItem[] {
+	return withoutUnavailableBasicTimelines(getTimelineBarItemsRaw());
+}
+
+function getTimelineBarItemsRaw(): TimelineBarItem[] {
 	const saved = prefer.r.timelineBar.value;
 	if (saved == null) return getDefaultTimelineBarItems();
 

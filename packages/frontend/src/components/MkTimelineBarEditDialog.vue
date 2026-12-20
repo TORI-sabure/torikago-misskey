@@ -18,21 +18,30 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<MkLoading v-if="fetching"/>
 		<div v-else class="_gaps_m">
 			<MkContainer :showHeader="false">
-				<MkDraggable
-					v-model="items"
-					direction="vertical"
-					manualDragStart
-				>
-					<template #default="{ item, dragStart }">
-						<div :class="$style.item">
-							<button class="_button" :class="$style.itemHandle" tabindex="-1" :draggable="true" @dragstart.stop="dragStart"><i class="ti ti-menu"></i></button>
-							<i class="ti-fw" :class="[$style.itemIcon, iconOf(item)]"></i>
-							<span :class="$style.itemText">{{ titleOf(item) }}</span>
-							<button v-if="isTimelineBarTargetType(item.type)" class="_button" :class="$style.itemButton" :title="i18n.ts.edit" @click="editTarget(item.id)"><i class="ti ti-pencil"></i></button>
-							<button class="_button" :class="[$style.itemButton, $style.itemRemove]" :title="i18n.ts.remove" @click="removeItem(item.id)"><i class="ti ti-x"></i></button>
-						</div>
-					</template>
-				</MkDraggable>
+				<div ref="listEl" :class="$style.list">
+					<div
+						v-for="(item, index) in items"
+						:key="item.id"
+						data-drag-row
+						:class="[$style.item, { [$style.dragging]: dragIndex === index }]"
+					>
+						<button
+							class="_button"
+							:class="$style.itemHandle"
+							tabindex="-1"
+							draggable="false"
+							@pointerdown="onHandlePointerDown($event, index)"
+							@pointermove="onHandlePointerMove($event)"
+							@pointerup="endDrag($event, true)"
+							@pointercancel="endDrag($event, false)"
+						><i class="ti ti-menu"></i></button>
+						<i class="ti-fw" :class="[$style.itemIcon, iconOf(item)]"></i>
+						<span :class="$style.itemText">{{ titleOf(item) }}</span>
+						<button v-if="isTimelineBarTargetType(item.type)" class="_button" :class="$style.itemButton" :title="i18n.ts.edit" @click="editTarget(item.id)"><i class="ti ti-pencil"></i></button>
+						<button class="_button" :class="[$style.itemButton, $style.itemRemove]" :title="i18n.ts.remove" @click="removeItem(item.id)"><i class="ti ti-x"></i></button>
+					</div>
+					<div v-if="dropLineVisible" :class="$style.dropLine" :style="{ top: dropLineY + 'px' }"></div>
+				</div>
 			</MkContainer>
 			<div class="_buttons">
 				<MkButton @click="addItem"><i class="ti ti-plus"></i> {{ i18n.ts.addItem }}</MkButton>
@@ -45,12 +54,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { ref, useTemplateRef } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
 import MkModalWindow from '@/components/MkModalWindow.vue';
 import MkLoading from '@/components/global/MkLoading.vue';
 import MkButton from '@/components/MkButton.vue';
 import MkContainer from '@/components/MkContainer.vue';
-import MkDraggable from '@/components/MkDraggable.vue';
 import * as os from '@/os.js';
 import { i18n } from '@/i18n.js';
 import { prefer } from '@/preferences.js';
@@ -159,6 +167,78 @@ async function editTarget(itemId: string) {
 	item.icon = result.icon;
 }
 
+// タイムラインバーの並べ替え。
+// ブラウザ標準のドラッグはスマホで長押しが必要なため、ハンドルのポインター操作で行う(ハンドルを押して動かせばすぐ始まる)。
+const listEl = useTemplateRef('listEl');
+const dragIndex = ref<number | null>(null);
+const dropGap = ref<number | null>(null);
+const dropLineY = ref(0);
+let dragPointerId: number | null = null;
+
+// 挿入線を出すのは、並び順が実際に変わる位置のときだけ
+const dropLineVisible = computed(() => {
+	const from = dragIndex.value;
+	const gap = dropGap.value;
+	if (from == null || gap == null) return false;
+	return gap !== from && gap !== from + 1;
+});
+
+function rowElements(): HTMLElement[] {
+	return listEl.value ? [...listEl.value.querySelectorAll<HTMLElement>('[data-drag-row]')] : [];
+}
+
+function updateDropGap(clientY: number) {
+	const container = listEl.value;
+	const rows = rowElements();
+	if (container == null || rows.length === 0) return;
+
+	let gap = rows.length;
+	for (let i = 0; i < rows.length; i++) {
+		const r = rows[i].getBoundingClientRect();
+		if (clientY < r.top + r.height / 2) {
+			gap = i;
+			break;
+		}
+	}
+	const lineAt = gap < rows.length
+		? rows[gap].getBoundingClientRect().top
+		: rows[rows.length - 1].getBoundingClientRect().bottom;
+	dropLineY.value = lineAt - container.getBoundingClientRect().top;
+	dropGap.value = gap;
+}
+
+function onHandlePointerDown(ev: PointerEvent, index: number) {
+	if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+	ev.preventDefault();
+	(ev.currentTarget as HTMLElement).setPointerCapture(ev.pointerId);
+	dragPointerId = ev.pointerId;
+	dragIndex.value = index;
+	updateDropGap(ev.clientY);
+}
+
+function onHandlePointerMove(ev: PointerEvent) {
+	if (dragIndex.value == null || ev.pointerId !== dragPointerId) return;
+	updateDropGap(ev.clientY);
+}
+
+function endDrag(ev: PointerEvent, commit: boolean) {
+	if (ev.pointerId !== dragPointerId) return;
+	const from = dragIndex.value;
+	const gap = dropGap.value;
+	(ev.currentTarget as HTMLElement).releasePointerCapture?.(ev.pointerId);
+	dragPointerId = null;
+	dragIndex.value = null;
+	dropGap.value = null;
+
+	if (!commit || from == null || gap == null) return;
+	if (gap === from || gap === from + 1) return;
+
+	const next = [...items.value];
+	const [moved] = next.splice(from, 1);
+	next.splice(gap > from ? gap - 1 : gap, 0, moved);
+	items.value = next;
+}
+
 function removeItem(itemId: string) {
 	items.value = items.value.filter(i => i.id !== itemId);
 }
@@ -187,6 +267,10 @@ function onClose() {
 </script>
 
 <style lang="scss" module>
+.list {
+	position: relative;
+}
+
 .item {
 	display: flex;
 	align-items: center;
@@ -195,13 +279,32 @@ function onClose() {
 	color: var(--MI_THEME-navFg);
 }
 
+.dragging {
+	opacity: 0.4;
+}
+
 .itemHandle {
-	cursor: move;
+	cursor: grab;
 	width: 32px;
 	height: 32px;
 	margin: 0 8px;
 	opacity: 0.5;
 	flex-shrink: 0;
+	/* 指で触ったときに、ページのスクロールではなくこのハンドルの並べ替えとして扱う */
+	touch-action: none;
+	user-select: none;
+}
+
+.dropLine {
+	position: absolute;
+	left: 0;
+	right: 0;
+	height: 2px;
+	margin-top: -1px;
+	background: var(--MI_THEME-accent);
+	border-radius: 2px;
+	pointer-events: none;
+	z-index: 1;
 }
 
 .itemIcon {

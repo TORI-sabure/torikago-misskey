@@ -419,13 +419,13 @@ const headerTabs = computed(() => timelineBarItems.value.flatMap((item): Tab[] =
 	}
 
 	if (isTimelineBarMenuType(type)) {
+		// メニューボタンは key を持たせない(key があるとタブ選択として扱われ、空のタイムラインに切り替わる)
 		return [{
-			key: `menu:${type}`,
 			title: timelineBarMenuTitle(type),
 			icon: timelineBarDefaultIcon(type),
 			iconOnly: true,
 			onClick: type === 'lists' ? chooseList : type === 'antennas' ? chooseAntenna : chooseChannel,
-		}];
+		} as Tab];
 	}
 
 	const targetId = item.targetId;
