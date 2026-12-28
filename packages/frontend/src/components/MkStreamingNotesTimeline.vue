@@ -27,7 +27,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<div v-if="paginator.queuedAheadItemsCount.value > 0" :class="$style.new">
 			<div :class="$style.newBg1"></div>
 			<div :class="$style.newBg2"></div>
-			<button class="_button" :class="$style.newButton" @click="releaseQueue()"><i class="ti ti-circle-arrow-up"></i> {{ i18n.ts.newNote }}</button>
+			<button class="_button" :class="$style.newButton" @click="releaseQueue(true)"><i class="ti ti-circle-arrow-up"></i> {{ i18n.ts.newNote }}</button>
 		</div>
 		<component
 			:is="prefer.s.animation ? TransitionGroup : 'div'"
@@ -88,7 +88,7 @@ import { DI } from '@/di.js';
 import { globalEvents, useGlobalEvent } from '@/events.js';
 import { isSeparatorNeeded, getSeparatorInfo } from '@/utility/timeline-date-separate.js';
 import { Paginator } from '@/utility/paginator.js';
-import { clearRecommendedTimelineCache, getRecommendedTimelineCache, recommendedTimelineCacheKey, setRecommendedTimelineCache } from '@/utility/recommended-timeline-cache.js';
+import { clearRecommendedTimelineCache, getRecommendedTimelineCache, recommendedTimelineCacheKey, setRecommendedTimelineCache, setRecommendedTimelineScroll } from '@/utility/recommended-timeline-cache.js';
 
 const recommendedTexts: Record<string, { newAvailable: string }> = {
 	'en-US': { newAvailable: 'New recommendations are available' },
@@ -280,7 +280,30 @@ function isTop() {
 
 let scrollContainer: HTMLElement | null = null;
 
+// タブを切り替えて戻ってきたとき、前回のスクロール位置に戻す。復元が終わるまでは位置を記録しない
+// (復元前の先頭位置で、保存済みの位置を上書きしないため)。
+let scrollRestored = (restoredRecommended?.scrollTop ?? 0) <= 0;
+
+function restoreRecommendedScroll(attempt = 0) {
+	if (scrollRestored) return;
+	const target = restoredRecommended?.scrollTop ?? 0;
+	if (scrollContainer == null || attempt > 30) {
+		scrollRestored = true;
+		return;
+	}
+	scrollContainer.scrollTop = target;
+	// ノートの描画や画像の読み込みで高さが足りないと目標位置まで届かないので、届くまで数フレーム繰り返す
+	if (Math.abs(scrollContainer.scrollTop - target) <= 2) {
+		scrollRestored = true;
+		return;
+	}
+	window.requestAnimationFrame(() => restoreRecommendedScroll(attempt + 1));
+}
+
 function onScrollContainerScroll() {
+	if (recommendedCacheKey.value != null && scrollRestored && scrollContainer != null && !paginator.fetching.value) {
+		setRecommendedTimelineScroll(recommendedCacheKey.value, scrollContainer.scrollTop);
+	}
 	if (isTop()) {
 		paginator.releaseQueue();
 	}
@@ -294,6 +317,10 @@ watch(rootEl, (el) => {
 		scrollContainer.addEventListener('scroll', onScrollContainerScroll, { passive: true }); // ほんとはscrollendにしたいけどiosが非対応
 	}
 }, { immediate: true });
+
+onMounted(() => {
+	if (!scrollRestored) window.requestAnimationFrame(() => restoreRecommendedScroll());
+});
 
 onUnmounted(() => {
 	if (scrollContainer) {
@@ -376,8 +403,11 @@ useGlobalEvent('noteRemovedFromAntenna', (antennaId, noteId) => {
 	}
 });
 
-function releaseQueue() {
+function releaseQueue(userInitiated = false) {
 	paginator.releaseQueue();
+	// おすすめTLでは自動的な先頭スクロールを行わない(保存したスクロール位置を維持する)。
+	// ユーザーが新着ボタンを押した場合は従来どおり先頭へ移動する。
+	if (props.src === 'recommended' && !userInitiated) return;
 	scrollToTop(rootEl.value!);
 }
 
