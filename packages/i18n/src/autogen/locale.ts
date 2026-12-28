@@ -10427,6 +10427,14 @@ export interface Locale extends ILocale {
          * 他サーバーへの配信を行いません
          */
         "disableFederationDescription": string;
+        /**
+         * 連合する
+         */
+        "federate": string;
+        /**
+         * オフにすると他サーバーへの配信を行いません
+         */
+        "federateDescription": string;
     };
     "_postForm": {
         /**

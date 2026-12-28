@@ -2748,6 +2748,8 @@ _visibility:
   specifiedDescription: "指定したユーザーのみに公開"
   disableFederation: "連合なし"
   disableFederationDescription: "他サーバーへの配信を行いません"
+  federate: "連合する"
+  federateDescription: "オフにすると他サーバーへの配信を行いません"
 
 _postForm:
   quitInspiteOfThereAreUnuploadedFilesConfirm: "アップロードされていないファイルがありますが、破棄してフォームを閉じますか？"

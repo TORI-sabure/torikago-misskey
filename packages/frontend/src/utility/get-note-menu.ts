@@ -6,7 +6,8 @@
 import * as Misskey from 'misskey-js';
 import { url } from '@@/js/config.js';
 import { claimAchievement } from './achievements.js';
-import { ref, type Ref, type ShallowRef } from 'vue';
+import { ref } from 'vue';
+import type { Ref, ShallowRef } from 'vue';
 import type { MenuItem } from '@/types/menu.js';
 import { $i } from '@/i.js';
 import { i18n } from '@/i18n.js';
@@ -635,8 +636,8 @@ export function getRenoteMenu(props: {
 	const normalRenoteItems: MenuItem[] = [];
 	const normalExternalChannelRenoteItems: MenuItem[] = [];
 
-	// リノートメニュー内で「連合なし」を切り替えるための状態 (リノートを実行するたびに使われる)
-	const renoteLocalOnly = ref(prefer.s.rememberNoteVisibility ? store.s.localOnly : prefer.s.defaultNoteLocalOnly);
+	// リノートメニュー内の「連合する」スイッチの状態 (オンの間は連合する、オフで連合なし)
+	const renoteFederate = ref(!(prefer.s.rememberNoteVisibility ? store.s.localOnly : prefer.s.defaultNoteLocalOnly));
 
 	function performNormalRenote(requestedVisibility?: Visibility, requestedLocalOnly?: boolean) {
 		const el = props.renoteButton.value;
@@ -714,21 +715,21 @@ export function getRenoteMenu(props: {
 			children: [{
 				text: i18n.ts._visibility.public,
 				icon: 'ti ti-world',
-				action: () => performNormalRenote('public', renoteLocalOnly.value),
+				action: () => performNormalRenote('public', !renoteFederate.value),
 			}, {
 				text: i18n.ts._visibility.home,
 				icon: 'ti ti-home',
-				action: () => performNormalRenote('home', renoteLocalOnly.value),
+				action: () => performNormalRenote('home', !renoteFederate.value),
 			}, {
 				text: i18n.ts._visibility.followers,
 				icon: 'ti ti-lock',
-				action: () => performNormalRenote('followers', renoteLocalOnly.value),
+				action: () => performNormalRenote('followers', !renoteFederate.value),
 			}, { type: 'divider' }, {
 				type: 'switch',
-				text: i18n.ts._visibility.disableFederation,
-				caption: i18n.ts._visibility.disableFederationDescription,
-				icon: 'ti ti-rocket-off',
-				ref: renoteLocalOnly,
+				text: i18n.ts._visibility.federate,
+				caption: i18n.ts._visibility.federateDescription,
+				icon: 'ti ti-rocket',
+				ref: renoteFederate,
 			}],
 		} : {
 			text: i18n.ts.renote,
