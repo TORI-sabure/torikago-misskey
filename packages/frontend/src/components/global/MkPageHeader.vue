@@ -108,7 +108,9 @@ async function openAccountMenu(ev: PointerEvent) {
 	os.popupMenu(menuItems, ev.currentTarget ?? ev.target);
 }
 
-function onTabClick(): void {
+function onTabClick(key?: string): void {
+	// おすすめTLはタブ切り替え時に先頭へ移動しない(保存したスクロール位置を維持する)
+	if (key === 'recommended') return;
 	top();
 }
 
