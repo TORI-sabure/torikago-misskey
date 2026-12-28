@@ -405,6 +405,9 @@ useGlobalEvent('noteRemovedFromAntenna', (antennaId, noteId) => {
 
 function releaseQueue() {
 	paginator.releaseQueue();
+	// おすすめTLは保存したスクロール位置を維持する(先頭への自動スクロールを行わない)。
+	// 復元中にスクロール位置が0へ丸められた際のスクロールイベントでも先頭へ飛ばないようにするため。
+	if (props.src === 'recommended') return;
 	scrollToTop(rootEl.value!);
 }
 
