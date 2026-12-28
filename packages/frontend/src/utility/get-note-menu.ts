@@ -6,6 +6,7 @@
 import * as Misskey from 'misskey-js';
 import { url } from '@@/js/config.js';
 import { claimAchievement } from './achievements.js';
+import { ref } from 'vue';
 import type { Ref, ShallowRef } from 'vue';
 import type { MenuItem } from '@/types/menu.js';
 import { $i } from '@/i.js';
@@ -635,7 +636,10 @@ export function getRenoteMenu(props: {
 	const normalRenoteItems: MenuItem[] = [];
 	const normalExternalChannelRenoteItems: MenuItem[] = [];
 
-	function performNormalRenote(requestedVisibility?: Visibility) {
+	// リノートメニュー内で「連合なし」を切り替えるための状態 (リノートを実行するたびに使われる)
+	const renoteLocalOnly = ref(prefer.s.rememberNoteVisibility ? store.s.localOnly : prefer.s.defaultNoteLocalOnly);
+
+	function performNormalRenote(requestedVisibility?: Visibility, requestedLocalOnly?: boolean) {
 		const el = props.renoteButton.value;
 		if (el && prefer.s.animation) {
 			const rect = el.getBoundingClientRect();
@@ -648,7 +652,7 @@ export function getRenoteMenu(props: {
 
 		const configuredVisibility = requestedVisibility ??
 			(prefer.s.rememberNoteVisibility ? store.s.visibility : prefer.s.defaultNoteVisibility);
-		const localOnly = prefer.s.rememberNoteVisibility ? store.s.localOnly : prefer.s.defaultNoteLocalOnly;
+		const localOnly = requestedLocalOnly ?? (prefer.s.rememberNoteVisibility ? store.s.localOnly : prefer.s.defaultNoteLocalOnly);
 		let visibility = smallerVisibility(appearNote.visibility, configuredVisibility);
 		if (appearNote.channel?.isSensitive) visibility = smallerVisibility(visibility, 'home');
 
@@ -711,15 +715,21 @@ export function getRenoteMenu(props: {
 			children: [{
 				text: i18n.ts._visibility.public,
 				icon: 'ti ti-world',
-				action: () => performNormalRenote('public'),
+				action: () => performNormalRenote('public', renoteLocalOnly.value),
 			}, {
 				text: i18n.ts._visibility.home,
 				icon: 'ti ti-home',
-				action: () => performNormalRenote('home'),
+				action: () => performNormalRenote('home', renoteLocalOnly.value),
 			}, {
 				text: i18n.ts._visibility.followers,
 				icon: 'ti ti-lock',
-				action: () => performNormalRenote('followers'),
+				action: () => performNormalRenote('followers', renoteLocalOnly.value),
+			}, { type: 'divider' }, {
+				type: 'switch',
+				text: i18n.ts._visibility.disableFederation,
+				caption: i18n.ts._visibility.disableFederationDescription,
+				icon: 'ti ti-rocket-off',
+				ref: renoteLocalOnly,
 			}],
 		} : {
 			text: i18n.ts.renote,
