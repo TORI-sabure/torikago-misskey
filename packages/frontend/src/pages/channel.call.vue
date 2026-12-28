@@ -221,10 +221,10 @@ function createPeer(userId: string): RTCPeerConnection {
 function attachRemote(userId: string, stream: MediaStream): void {
 	let audio = remoteAudios.get(userId);
 	if (!audio) {
-		audio = document.createElement('audio');
+		audio = window.document.createElement('audio');
 		audio.autoplay = true;
 		audio.style.display = 'none';
-		document.body.appendChild(audio);
+		window.document.body.appendChild(audio);
 		remoteAudios.set(userId, audio);
 	}
 	audio.srcObject = stream;

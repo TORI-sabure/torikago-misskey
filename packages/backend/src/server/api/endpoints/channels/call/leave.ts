@@ -36,6 +36,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 	) {
 		super(meta, paramDef, async (ps, me) => {
 			await this.channelCallService.leave(ps.channelId, me.id);
+			return {};
 		});
 	}
 }

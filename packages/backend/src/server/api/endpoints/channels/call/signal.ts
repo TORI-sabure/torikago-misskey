@@ -100,6 +100,8 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 					? { candidate: ps.candidate.candidate, sdpMid: ps.candidate.sdpMid ?? null, sdpMLineIndex: ps.candidate.sdpMLineIndex ?? null }
 					: null,
 			});
+
+			return {};
 		});
 	}
 }
