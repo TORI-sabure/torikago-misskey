@@ -104,6 +104,10 @@ export const packedUserLiteSchema = {
 						type: 'number',
 						nullable: false, optional: true,
 					},
+					size: {
+						type: 'number',
+						nullable: false, optional: true,
+					},
 				},
 			},
 		},

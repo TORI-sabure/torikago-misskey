@@ -268,6 +268,7 @@ type AvatarDecoration = {
 	flipH?: boolean;
 	offsetX?: number;
 	offsetY?: number;
+	size?: number;
 };
 
 type ReceivedAbuseReport = {
