@@ -6,8 +6,7 @@
 import * as Misskey from 'misskey-js';
 import { url } from '@@/js/config.js';
 import { claimAchievement } from './achievements.js';
-import { ref } from 'vue';
-import type { Ref, ShallowRef } from 'vue';
+import { ref, type Ref, type ShallowRef } from 'vue';
 import type { MenuItem } from '@/types/menu.js';
 import { $i } from '@/i.js';
 import { i18n } from '@/i18n.js';
