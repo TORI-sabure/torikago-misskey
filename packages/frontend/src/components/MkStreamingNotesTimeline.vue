@@ -403,11 +403,11 @@ useGlobalEvent('noteRemovedFromAntenna', (antennaId, noteId) => {
 	}
 });
 
-function releaseQueue() {
+function releaseQueue(userInitiated = false) {
 	paginator.releaseQueue();
-	// おすすめTLは保存したスクロール位置を維持する(先頭への自動スクロールを行わない)。
-	// 復元中にスクロール位置が0へ丸められた際のスクロールイベントでも先頭へ飛ばないようにするため。
-	if (props.src === 'recommended') return;
+	// おすすめTLでは自動的な先頭スクロールを行わない(保存したスクロール位置を維持する)。
+	// ユーザーが新着ボタンを押した場合は従来どおり先頭へ移動する。
+	if (props.src === 'recommended' && !userInitiated) return;
 	scrollToTop(rootEl.value!);
 }
 
