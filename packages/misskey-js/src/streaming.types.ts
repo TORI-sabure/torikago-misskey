@@ -43,6 +43,7 @@ export type Channels = {
 			follow: (payload: UserDetailedNotMe) => void; // 自分が他人をフォローしたとき
 			followed: (payload: UserDetailed | UserLite) => void; // 他人が自分をフォローしたとき
 			unfollow: (payload: UserDetailed) => void; // 自分が他人をフォロー解除したとき
+			channelCallSignal: (payload: { channelId: string; fromUserId: string; description?: { type: string; sdp?: string | null; } | null; candidate?: { candidate: string; sdpMid: string | null; sdpMLineIndex: number | null; } | null; }) => void; // チャンネル通話のシグナリング
 			meUpdated: (payload: UserDetailed) => void;
 			pageEvent: (payload: PageEvent) => void;
 			urlUploadFinished: (payload: { marker: string; file: DriveFile; }) => void;

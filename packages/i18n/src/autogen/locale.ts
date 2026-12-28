@@ -849,6 +849,42 @@ export interface Locale extends ILocale {
      */
     "federation": string;
     /**
+     * 通話
+     */
+    "channelCall": string;
+    /**
+     * 参加
+     */
+    "channelCallJoin": string;
+    /**
+     * 退出
+     */
+    "channelCallLeave": string;
+    /**
+     * ミュート
+     */
+    "channelCallMute": string;
+    /**
+     * ミュート解除
+     */
+    "channelCallUnmute": string;
+    /**
+     * マイクを使用できないため、通話に参加できません。
+     */
+    "channelCallNoMic": string;
+    /**
+     * 通話はありません
+     */
+    "channelCallNobody": string;
+    /**
+     * 通話中（{count}人）
+     */
+    "channelCallInProgress": ParameterizedString<"count">;
+    /**
+     * 通話の参加人数が上限に達しています。
+     */
+    "channelCallFull": string;
+    /**
      * サーバー
      */
     "instances": string;
