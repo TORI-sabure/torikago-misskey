@@ -679,6 +679,19 @@ export type Channels = {
             follow: (payload: UserDetailedNotMe) => void;
             followed: (payload: UserDetailed | UserLite) => void;
             unfollow: (payload: UserDetailed) => void;
+            channelCallSignal: (payload: {
+                channelId: string;
+                fromUserId: string;
+                description?: {
+                    type: string;
+                    sdp?: string | null;
+                } | null;
+                candidate?: {
+                    candidate: string;
+                    sdpMid: string | null;
+                    sdpMLineIndex: number | null;
+                } | null;
+            }) => void;
             meUpdated: (payload: UserDetailed) => void;
             pageEvent: (payload: PageEvent) => void;
             urlUploadFinished: (payload: {
@@ -959,6 +972,30 @@ export type Channels = {
         };
     };
 };
+
+// @public (undocumented)
+type ChannelsCallJoinRequest = operations['channels___call___join']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallJoinResponse = operations['channels___call___join']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallLeaveRequest = operations['channels___call___leave']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallLeaveResponse = operations['channels___call___leave']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallSignalRequest = operations['channels___call___signal']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallSignalResponse = operations['channels___call___signal']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallStateRequest = operations['channels___call___state']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallStateResponse = operations['channels___call___state']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type ChannelsCreateRequest = operations['channels___create']['requestBody']['content']['application/json'];
@@ -1735,6 +1772,14 @@ declare namespace entities {
         BubbleGameRankingRequest,
         BubbleGameRankingResponse,
         BubbleGameRegisterRequest,
+        ChannelsCallJoinRequest,
+        ChannelsCallJoinResponse,
+        ChannelsCallLeaveRequest,
+        ChannelsCallLeaveResponse,
+        ChannelsCallSignalRequest,
+        ChannelsCallSignalResponse,
+        ChannelsCallStateRequest,
+        ChannelsCallStateResponse,
         ChannelsCreateRequest,
         ChannelsCreateResponse,
         ChannelsFavoriteRequest,
@@ -3837,8 +3882,8 @@ type VerifyEmailRequest = operations['verify-email']['requestBody']['content']['
 // Warnings were encountered during analysis:
 //
 // src/streaming.ts:57:3 - (ae-forgotten-export) The symbol "ReconnectingWebSocket" needs to be exported by the entry point index.d.ts
-// src/streaming.types.ts:236:4 - (ae-forgotten-export) The symbol "ReversiUpdateKey" needs to be exported by the entry point index.d.ts
-// src/streaming.types.ts:251:4 - (ae-forgotten-export) The symbol "ReversiUpdateSettings" needs to be exported by the entry point index.d.ts
+// src/streaming.types.ts:237:4 - (ae-forgotten-export) The symbol "ReversiUpdateKey" needs to be exported by the entry point index.d.ts
+// src/streaming.types.ts:252:4 - (ae-forgotten-export) The symbol "ReversiUpdateSettings" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 
