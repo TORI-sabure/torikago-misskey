@@ -170,6 +170,7 @@ export const paramDef = {
 				flipH: { type: 'boolean', nullable: true },
 				offsetX: { type: 'number', nullable: true, maximum: 0.25, minimum: -0.25 },
 				offsetY: { type: 'number', nullable: true, maximum: 0.25, minimum: -0.25 },
+				size: { type: 'number', nullable: true, maximum: 1.5, minimum: 0.5 },
 			},
 			required: ['id'],
 		} },
@@ -443,6 +444,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 					flipH: d.flipH ?? false,
 					offsetX: d.offsetX ?? 0,
 					offsetY: d.offsetY ?? 0,
+					size: d.size ?? 1,
 				}));
 			}
 

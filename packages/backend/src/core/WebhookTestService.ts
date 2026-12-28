@@ -421,6 +421,7 @@ export class WebhookTestService {
 				url: 'https://example.com/dummy-image001.png',
 				offsetX: it.offsetX,
 				offsetY: it.offsetY,
+				size: it.size,
 			})),
 			isBot: user.isBot,
 			isCat: user.isCat,

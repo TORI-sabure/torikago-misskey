@@ -77,8 +77,9 @@ function getDecorationAngle(decoration: Omit<Misskey.entities.UserDetailed['avat
 }
 
 function getDecorationScale(decoration: Omit<Misskey.entities.UserDetailed['avatarDecorations'][number], 'id'>) {
-	const scaleX = decoration.flipH ? -1 : 1;
-	return scaleX === 1 ? undefined : `${scaleX} 1`;
+	const size = decoration.size ?? 1;
+	const scaleX = (decoration.flipH ? -1 : 1) * size;
+	return scaleX === 1 && size === 1 ? undefined : `${scaleX} ${size}`;
 }
 
 function getDecorationOffset(decoration: Omit<Misskey.entities.UserDetailed['avatarDecorations'][number], 'id'>) {
