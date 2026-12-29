@@ -9038,7 +9038,7 @@ export interface Locale extends ILocale {
          */
         "callEnabled": string;
         /**
-         * 通話に参加できるのはフォロー中のユーザーのみにする
+         * 通話に参加できるユーザーはチャンネルをフォロー中のユーザーのみにする
          */
         "callFollowersOnly": string;
         /**

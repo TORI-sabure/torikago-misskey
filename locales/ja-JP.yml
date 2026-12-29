@@ -2366,7 +2366,7 @@ _channel:
   nameOnly: "名前のみ"
   allowRenoteToExternal: "チャンネル外へのリノートと引用リノートを許可する"
   callEnabled: "チャンネル内通話を利用する"
-  callFollowersOnly: "通話に参加できるのはフォロー中のユーザーのみにする"
+  callFollowersOnly: "通話に参加できるユーザーはチャンネルをフォロー中のユーザーのみにする"
   callFollowersOnlyDescription: "オフにすると、チャンネルを見られるすべてのユーザーが通話に参加できます。"
   callDisabledByServer: "サーバーの設定により、このチャンネルでは通話を利用できません。"
   adminCallTitle: "チャンネル内通話"
