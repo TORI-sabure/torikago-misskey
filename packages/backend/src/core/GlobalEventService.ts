@@ -57,6 +57,15 @@ export interface MainEventTypes {
 	unfollow: Packed<'UserDetailedNotMe'>;
 	meUpdated: Packed<'MeDetailed'>;
 	// チャンネルのグループ通話のシグナリング (SDP / ICE candidate) を相手に中継する
+	// 通話から退出させられた (ブラックリストに追加された)
+	channelCallKicked: {
+		channelId: string;
+	};
+	// 通話中のミュートの変更 (チャンネル管理者による)
+	channelCallMuted: {
+		channelId: string;
+		muted: boolean;
+	};
 	channelCallSignal: {
 		channelId: string;
 		fromUserId: string;

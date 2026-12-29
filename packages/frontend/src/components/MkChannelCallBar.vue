@@ -21,10 +21,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 import MkButton from '@/components/MkButton.vue';
 import { i18n } from '@/i18n.js';
 import { mainRouter } from '@/router.js';
-import { callSession, leaveCall, toggleMute } from '@/utility/channel-call-session.js';
+import { callSession, leaveCall, toggleMute, requestCallTab } from '@/utility/channel-call-session.js';
 
 function openChannel(): void {
 	if (callSession.channelId == null) return;
+	requestCallTab(callSession.channelId);
 	mainRouter.push('/channels/:channelId', { params: { channelId: callSession.channelId } });
 }
 </script>

@@ -25,10 +25,20 @@ export const meta = {
 				type: 'array',
 				items: { type: 'string', format: 'misskey:id' },
 			},
+			mutedUserIds: {
+				type: 'array',
+				items: { type: 'string', format: 'misskey:id' },
+			},
 		},
 	},
 
 	errors: {
+		blacklisted: {
+			message: 'You are blacklisted from this channel.',
+			code: 'BLACKLISTED',
+			id: '2c8f6a1e-5d7b-4f3a-9b2e-7a1c4d8e0f63',
+		},
+
 		noSuchChannel: {
 			message: 'No such channel.',
 			code: 'NO_SUCH_CHANNEL',
@@ -64,12 +74,16 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			if (channel == null) {
 				throw new ApiError(meta.errors.noSuchChannel);
 			}
+			if (me && channel.blacklistedUserIds.includes(me.id)) {
+				throw new ApiError(meta.errors.blacklisted);
+			}
 			if (!await this.channelCallService.isMember(channel.id, me.id)) {
 				throw new ApiError(meta.errors.notAMember);
 			}
 
 			const userIds = await this.channelCallService.listActive(channel.id);
-			return { userIds };
+			const mutedUserIds = await this.channelCallService.listMuted(channel.id);
+			return { userIds, mutedUserIds };
 		});
 	}
 }

@@ -12,9 +12,11 @@ export class AddChannelCallFollowersOnly1798444561307 {
         await queryRunner.query(`ALTER TABLE "meta" ADD "channelCallEnabled" boolean NOT NULL DEFAULT true`);
         await queryRunner.query(`ALTER TABLE "meta" ADD "channelCallAllowedChannelIds" character varying(1024) array NOT NULL DEFAULT '{}'`);
         await queryRunner.query(`ALTER TABLE "meta" ADD "channelCallDeniedChannelIds" character varying(1024) array NOT NULL DEFAULT '{}'`);
+        await queryRunner.query(`ALTER TABLE "channel" ADD "blacklistedUserIds" character varying(1024) array NOT NULL DEFAULT '{}'`);
     }
 
     async down(queryRunner) {
+        await queryRunner.query(`ALTER TABLE "channel" DROP COLUMN "blacklistedUserIds"`);
         await queryRunner.query(`ALTER TABLE "meta" DROP COLUMN "channelCallDeniedChannelIds"`);
         await queryRunner.query(`ALTER TABLE "meta" DROP COLUMN "channelCallAllowedChannelIds"`);
         await queryRunner.query(`ALTER TABLE "meta" DROP COLUMN "channelCallEnabled"`);

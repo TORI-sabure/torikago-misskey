@@ -34,6 +34,14 @@ export const callSession = reactive({
 	muted: false,
 	// 参加中チャンネルの参加者 (自分を含む)
 	participants: [] as string[],
+	// 管理者によってミュートされている参加者
+	mutedUserIds: [] as string[],
+	// 自分が管理者によってミュートされているか (マイクを開けられない)
+	adminMuted: false,
+	// 今話している参加者 (音量から判定。自分を含む)
+	speakingUserIds: [] as string[],
+	// 通話バーから「通話」タブを開くための要求
+	focusRequest: { channelId: null as string | null, seq: 0 },
 });
 
 let localStream: MediaStream | null = null;
@@ -44,11 +52,80 @@ const remoteAudios = new Map<string, HTMLAudioElement>();
 let heartbeatTimer: number | null = null;
 let pollTimer: number | null = null;
 let connected = false;
+let audioCtx: AudioContext | null = null;
+const analysers = new Map<string, AnalyserNode>();
+let speakingTimer: number | null = null;
 
 function ensureConnection(): void {
 	if (connected) return;
 	connected = true;
-	useStream().useChannel('main').on('channelCallSignal', onSignal);
+	const connection = useStream().useChannel('main');
+	connection.on('channelCallSignal', onSignal);
+	connection.on('channelCallKicked', onKicked);
+	connection.on('channelCallMuted', onMuted);
+}
+
+// 通話タブを開くよう要求する (通話バーから使う)
+export function requestCallTab(channelId: string): void {
+	callSession.focusRequest = { channelId, seq: callSession.focusRequest.seq + 1 };
+}
+
+function registerAnalyser(userId: string, stream: MediaStream): void {
+	if (stream.getAudioTracks().length === 0) return;
+	audioCtx ??= new AudioContext();
+	if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+	const analyser = audioCtx.createAnalyser();
+	analyser.fftSize = 512;
+	audioCtx.createMediaStreamSource(stream).connect(analyser);
+	analysers.set(userId, analyser);
+	if (speakingTimer == null) {
+		speakingTimer = window.setInterval(updateSpeaking, 150);
+	}
+}
+
+function removeAnalyser(userId: string): void {
+	analysers.delete(userId);
+}
+
+function updateSpeaking(): void {
+	const speaking: string[] = [];
+	const buf = new Uint8Array(512);
+	for (const [id, analyser] of analysers) {
+		analyser.getByteTimeDomainData(buf);
+		let sum = 0;
+		for (const v of buf) {
+			const x = (v - 128) / 128;
+			sum += x * x;
+		}
+		if (Math.sqrt(sum / buf.length) > 0.03) speaking.push(id);
+	}
+	callSession.speakingUserIds = speaking;
+}
+
+function stopAnalysers(): void {
+	if (speakingTimer != null) window.clearInterval(speakingTimer);
+	speakingTimer = null;
+	analysers.clear();
+	callSession.speakingUserIds = [];
+}
+
+// 管理者によるミュートを、自分のマイクに反映する
+function applyMic(): void {
+	localStream?.getAudioTracks().forEach(t => { t.enabled = !callSession.muted && !callSession.adminMuted; });
+}
+
+function onKicked(payload: { channelId: string }): void {
+	if (callSession.channelId !== payload.channelId) return;
+	leaveCall().then(() => {
+		os.alert({ type: 'warning', text: i18n.ts._channel.kickedFromCall });
+	}).catch(() => {});
+}
+
+function onMuted(payload: { channelId: string; muted: boolean }): void {
+	if (callSession.channelId !== payload.channelId) return;
+	callSession.adminMuted = payload.muted;
+	callSession.muted = payload.muted;
+	applyMic();
 }
 
 function startTimers(): void {
@@ -73,11 +150,22 @@ function stopTimers(): void {
 async function refreshSession(): Promise<void> {
 	const channelId = callSession.channelId;
 	if (channelId == null || !callSession.joined) return;
-	const { userIds } = await misskeyApi('channels/call/state', { channelId });
+	const { userIds, mutedUserIds } = await misskeyApi('channels/call/state', { channelId });
 	if (callSession.channelId !== channelId || !callSession.joined) return;
 
 	const me = ensureSignin();
 	callSession.participants = userIds;
+	callSession.mutedUserIds = mutedUserIds;
+	for (const [id, audio] of remoteAudios) {
+		audio.muted = mutedUserIds.includes(id);
+	}
+	// ミュートされた/解除された状態を自分のマイクに反映する (イベントを取りこぼした場合の補正)
+	const adminMutedNow = mutedUserIds.includes(me.id);
+	if (adminMutedNow !== callSession.adminMuted) {
+		callSession.adminMuted = adminMutedNow;
+		callSession.muted = adminMutedNow;
+		applyMic();
+	}
 	for (const id of [...peers.keys()]) {
 		if (!userIds.includes(id)) closePeer(id);
 	}
@@ -121,6 +209,8 @@ export async function joinCall(channel: { id: string; name: string }): Promise<v
 		}
 
 		localStream = stream;
+		registerAnalyser(me.id, stream);
+		callSession.adminMuted = false;
 		callSession.channelId = channel.id;
 		callSession.channelName = channel.name;
 		callSession.joined = true;
@@ -153,6 +243,9 @@ export async function leaveCall(): Promise<void> {
 		callSession.participants = [];
 		callSession.channelId = null;
 		callSession.channelName = '';
+		callSession.mutedUserIds = [];
+		callSession.adminMuted = false;
+		stopAnalysers();
 		await misskeyApi('channels/call/leave', { channelId }).catch(() => {});
 	} finally {
 		callSession.busy = false;
@@ -160,8 +253,9 @@ export async function leaveCall(): Promise<void> {
 }
 
 export function toggleMute(): void {
+	if (callSession.adminMuted) return;
 	callSession.muted = !callSession.muted;
-	localStream?.getAudioTracks().forEach(t => { t.enabled = !callSession.muted; });
+	applyMic();
 }
 
 /**
@@ -240,6 +334,8 @@ function attachRemote(userId: string, stream: MediaStream): void {
 		remoteAudios.set(userId, audio);
 	}
 	audio.srcObject = stream;
+	audio.muted = callSession.mutedUserIds.includes(userId);
+	registerAnalyser(userId, stream);
 }
 
 function closePeer(userId: string): void {
@@ -261,6 +357,7 @@ function closePeer(userId: string): void {
 		audio.remove();
 	}
 	remoteAudios.delete(userId);
+	removeAnalyser(userId);
 }
 
 // 同時に offer が衝突したとき、片方だけが譲る (polite)。ID の大小で決めるので両端末で一致する

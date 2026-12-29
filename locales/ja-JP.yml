@@ -2375,6 +2375,17 @@ _channel:
   adminCallAllowedChannels: "通話を許可するチャンネル（ID を1行に1つ）"
   adminCallDeniedChannels: "通話を不許可にするチャンネル（ID を1行に1つ）"
   adminCallChannelsDescription: "ここで指定したチャンネルは、上の全体の設定より優先されます。"
+  blacklist: "ブラックリスト"
+  blacklistDescription: "ブラックリストに入ったユーザーは、このチャンネルを閲覧・投稿・通話に参加できなくなります。通話中であれば、すぐに退出させられます。"
+  blacklistAddUser: "ユーザーを追加"
+  blacklistAdd: "ブラックリストに入れる"
+  blacklistRemove: "削除"
+  blacklistEmpty: "ブラックリストに入っているユーザーはいません"
+  blacklistConfirm: "{name} をブラックリストに入れますか？ このチャンネルを閲覧・投稿・通話できなくなり、通話中であれば即座に退出させられます。"
+  muteUser: "ミュートにする"
+  unmuteUser: "ミュートを解除する"
+  muteByAdmin: "チャンネル管理者によってミュートされています"
+  kickedFromCall: "チャンネル管理者によって通話から退出させられました"
 
 _menuDisplay:
   sideFull: "横"

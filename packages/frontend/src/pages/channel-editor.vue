@@ -67,6 +67,22 @@ SPDX-License-Identifier: AGPL-3.0-only
 				</div>
 			</MkFolder>
 
+			<MkFolder v-if="channelId">
+				<template #icon><i class="ti ti-user-cancel"></i></template>
+				<template #label>{{ i18n.ts._channel.blacklist }}</template>
+
+				<div class="_gaps">
+					<MkInfo>{{ i18n.ts._channel.blacklistDescription }}</MkInfo>
+					<div v-for="user in blacklistUsers" :key="user.id" :class="$style.blacklistItem">
+						<MkAvatar :user="user" :decorations="[]" :link="false" style="width: 28px; height: 28px;"/>
+						<MkUserName :user="user" :class="$style.blacklistName"/>
+						<MkButton @click="removeBlacklist(user.id)"><i class="ti ti-x"></i> {{ i18n.ts._channel.blacklistRemove }}</MkButton>
+					</div>
+					<p v-if="blacklistUsers.length === 0" class="_nothing">{{ i18n.ts._channel.blacklistEmpty }}</p>
+					<MkButton @click="addBlacklist()"><i class="ti ti-plus"></i> {{ i18n.ts._channel.blacklistAddUser }}</MkButton>
+				</div>
+			</MkFolder>
+
 			<div class="_buttons">
 				<MkButton primary @click="save()"><i class="ti ti-device-floppy"></i> {{ channelId ? i18n.ts.save : i18n.ts.create }}</MkButton>
 				<MkButton v-if="channelId" danger @click="archive()"><i class="ti ti-trash"></i> {{ i18n.ts.archive }}</MkButton>
@@ -92,6 +108,8 @@ import MkSwitch from '@/components/MkSwitch.vue';
 import MkInfo from '@/components/MkInfo.vue';
 import MkTextarea from '@/components/MkTextarea.vue';
 import MkDraggable from '@/components/MkDraggable.vue';
+import MkAvatar from '@/components/global/MkAvatar.vue';
+import MkUserName from '@/components/global/MkUserName.vue';
 import { useRouter } from '@/router.js';
 
 const router = useRouter();
@@ -141,6 +159,7 @@ async function fetchChannel() {
 	callFollowersOnly.value = result.callFollowersOnly;
 
 	channel.value = result;
+	loadBlacklist();
 }
 
 fetchChannel();
@@ -159,6 +178,27 @@ async function addPinnedNote() {
 
 function removePinnedNote(id: string) {
 	pinnedNoteIds.value = pinnedNoteIds.value.filter(x => x !== id);
+}
+
+const blacklistUsers = ref<Misskey.entities.UserLite[]>([]);
+
+async function loadBlacklist() {
+	if (props.channelId == null) return;
+	const { users } = await misskeyApi('channels/blacklist/list', { channelId: props.channelId }).catch(() => ({ users: [] }));
+	blacklistUsers.value = users;
+}
+
+async function addBlacklist() {
+	if (props.channelId == null) return;
+	const user = await os.selectUser({ includeSelf: false });
+	await os.apiWithDialog('channels/blacklist/add', { channelId: props.channelId, userId: user.id });
+	await loadBlacklist();
+}
+
+async function removeBlacklist(userId: string) {
+	if (props.channelId == null) return;
+	await os.apiWithDialog('channels/blacklist/remove', { channelId: props.channelId, userId });
+	await loadBlacklist();
 }
 
 function save() {
@@ -232,6 +272,20 @@ definePage(() => ({
 </script>
 
 <style lang="scss" module>
+.blacklistItem {
+	display: flex;
+	align-items: center;
+	gap: var(--MI-marginHalf);
+}
+
+.blacklistName {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 .pinnedNote {
 	position: relative;
 	display: block;

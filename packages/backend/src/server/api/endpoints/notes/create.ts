@@ -6,6 +6,8 @@
 import ms from 'ms';
 import { In } from 'typeorm';
 import { Inject, Injectable } from '@nestjs/common';
+import { DI } from '@/di-symbols.js';
+import type { ChannelsRepository } from '@/models/_.js';
 import { MAX_NOTE_TEXT_LENGTH } from '@/const.js';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import { NoteEntityService } from '@/core/entities/NoteEntityService.js';
@@ -40,6 +42,12 @@ export const meta = {
 	},
 
 	errors: {
+		blacklisted: {
+			message: 'You are blacklisted from this channel.',
+			code: 'BLACKLISTED',
+			id: 'b0c1d2e3-4f5a-4b6c-8d7e-9f0a1b2c3d4e',
+		},
+
 		noSuchRenoteTarget: {
 			message: 'No such renote target.',
 			code: 'NO_SUCH_RENOTE_TARGET',
@@ -218,8 +226,17 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 	constructor(
 		private noteEntityService: NoteEntityService,
 		private noteCreateService: NoteCreateService,
+		@Inject(DI.channelsRepository)
+		private channelsRepository: ChannelsRepository,
 	) {
 		super(meta, paramDef, async (ps, me) => {
+			if (ps.channelId != null && me) {
+				const channel = await this.channelsRepository.findOneBy({ id: ps.channelId });
+				if (channel != null && channel.blacklistedUserIds.includes(me.id)) {
+					throw new ApiError(meta.errors.blacklisted);
+				}
+			}
+
 			try {
 				const note = await this.noteCreateService.fetchAndCreate(me, {
 					createdAt: new Date(),

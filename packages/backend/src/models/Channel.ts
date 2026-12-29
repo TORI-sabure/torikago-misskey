@@ -110,4 +110,10 @@ export class MiChannel {
 		default: true,
 	})
 	public callEnabled: boolean;
+
+	/** チャンネルからブロックされたユーザー (チャンネルを閲覧・投稿・参加できない) */
+	@Column('varchar', {
+		length: 1024, array: true, default: '{}',
+	})
+	public blacklistedUserIds: string[];
 }

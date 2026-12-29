@@ -97,6 +97,26 @@ export class ChannelCallService {
 		return { ok: true, others: active.filter(id => id !== userId), started: active.length === 0 };
 	}
 
+	private mutedKey(channelId: string): string {
+		return `channelCallMuted:${channelId}`;
+	}
+
+	/** 管理者によってミュートされている参加者の一覧 */
+	@bindThis
+	public async listMuted(channelId: string): Promise<string[]> {
+		return await this.redisClient.smembers(this.mutedKey(channelId));
+	}
+
+	@bindThis
+	public async setMuted(channelId: string, userId: string, muted: boolean): Promise<void> {
+		if (muted) {
+			await this.redisClient.sadd(this.mutedKey(channelId), userId);
+			await this.redisClient.expire(this.mutedKey(channelId), KEY_TTL_SEC);
+		} else {
+			await this.redisClient.srem(this.mutedKey(channelId), userId);
+		}
+	}
+
 	/** 通話から退出する */
 	@bindThis
 	public async leave(channelId: string, userId: string): Promise<void> {

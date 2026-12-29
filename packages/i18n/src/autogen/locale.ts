@@ -9054,6 +9054,50 @@ export interface Locale extends ILocale {
          */
         "adminCallTitle": string;
         /**
+         * ブラックリスト
+         */
+        "blacklist": string;
+        /**
+         * ブラックリストに入ったユーザーは、このチャンネルを閲覧・投稿・通話に参加できなくなります。通話中であれば、すぐに退出させられます。
+         */
+        "blacklistDescription": string;
+        /**
+         * ユーザーを追加
+         */
+        "blacklistAddUser": string;
+        /**
+         * ブラックリストに入れる
+         */
+        "blacklistAdd": string;
+        /**
+         * 削除
+         */
+        "blacklistRemove": string;
+        /**
+         * ブラックリストに入っているユーザーはいません
+         */
+        "blacklistEmpty": string;
+        /**
+         * {name} をブラックリストに入れますか？ このチャンネルを閲覧・投稿・通話できなくなり、通話中であれば即座に退出させられます。
+         */
+        "blacklistConfirm": ParameterizedString<"name">;
+        /**
+         * ミュートにする
+         */
+        "muteUser": string;
+        /**
+         * ミュートを解除する
+         */
+        "unmuteUser": string;
+        /**
+         * チャンネル管理者によってミュートされています
+         */
+        "muteByAdmin": string;
+        /**
+         * チャンネル管理者によって通話から退出させられました
+         */
+        "kickedFromCall": string;
+        /**
          * チャンネル内通話を全チャンネルで許可する
          */
         "adminCallEnabled": string;
