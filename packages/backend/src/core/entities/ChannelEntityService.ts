@@ -38,7 +38,6 @@ export class ChannelEntityService {
 		private channelsRepository: ChannelsRepository,
 		@Inject(DI.channelFollowingsRepository)
 		private channelFollowingsRepository: ChannelFollowingsRepository,
-		private metaService: MetaService,
 		@Inject(DI.channelFavoritesRepository)
 		private channelFavoritesRepository: ChannelFavoritesRepository,
 		@Inject(DI.channelMutingRepository)
@@ -50,6 +49,7 @@ export class ChannelEntityService {
 		private noteEntityService: NoteEntityService,
 		private driveFileEntityService: DriveFileEntityService,
 		private idService: IdService,
+		private metaService: MetaService,
 	) {
 	}
 
