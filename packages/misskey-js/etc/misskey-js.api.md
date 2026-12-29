@@ -679,6 +679,13 @@ export type Channels = {
             follow: (payload: UserDetailedNotMe) => void;
             followed: (payload: UserDetailed | UserLite) => void;
             unfollow: (payload: UserDetailed) => void;
+            channelCallKicked: (payload: {
+                channelId: string;
+            }) => void;
+            channelCallMuted: (payload: {
+                channelId: string;
+                muted: boolean;
+            }) => void;
             channelCallSignal: (payload: {
                 channelId: string;
                 fromUserId: string;
@@ -974,6 +981,18 @@ export type Channels = {
 };
 
 // @public (undocumented)
+type ChannelsBlacklistAddRequest = operations['channels___blacklist___add']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsBlacklistListRequest = operations['channels___blacklist___list']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsBlacklistListResponse = operations['channels___blacklist___list']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsBlacklistRemoveRequest = operations['channels___blacklist___remove']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
 type ChannelsCallJoinRequest = operations['channels___call___join']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
@@ -984,6 +1003,9 @@ type ChannelsCallLeaveRequest = operations['channels___call___leave']['requestBo
 
 // @public (undocumented)
 type ChannelsCallLeaveResponse = operations['channels___call___leave']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallMuteRequest = operations['channels___call___mute']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
 type ChannelsCallSignalRequest = operations['channels___call___signal']['requestBody']['content']['application/json'];
@@ -1772,10 +1794,15 @@ declare namespace entities {
         BubbleGameRankingRequest,
         BubbleGameRankingResponse,
         BubbleGameRegisterRequest,
+        ChannelsBlacklistAddRequest,
+        ChannelsBlacklistListRequest,
+        ChannelsBlacklistListResponse,
+        ChannelsBlacklistRemoveRequest,
         ChannelsCallJoinRequest,
         ChannelsCallJoinResponse,
         ChannelsCallLeaveRequest,
         ChannelsCallLeaveResponse,
+        ChannelsCallMuteRequest,
         ChannelsCallSignalRequest,
         ChannelsCallSignalResponse,
         ChannelsCallStateRequest,
@@ -3882,8 +3909,8 @@ type VerifyEmailRequest = operations['verify-email']['requestBody']['content']['
 // Warnings were encountered during analysis:
 //
 // src/streaming.ts:57:3 - (ae-forgotten-export) The symbol "ReconnectingWebSocket" needs to be exported by the entry point index.d.ts
-// src/streaming.types.ts:237:4 - (ae-forgotten-export) The symbol "ReversiUpdateKey" needs to be exported by the entry point index.d.ts
-// src/streaming.types.ts:252:4 - (ae-forgotten-export) The symbol "ReversiUpdateSettings" needs to be exported by the entry point index.d.ts
+// src/streaming.types.ts:239:4 - (ae-forgotten-export) The symbol "ReversiUpdateKey" needs to be exported by the entry point index.d.ts
+// src/streaming.types.ts:254:4 - (ae-forgotten-export) The symbol "ReversiUpdateSettings" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 
