@@ -41,6 +41,9 @@ export function channel(id = 'somechannelid', name = 'Some Channel', bannerUrl: 
 		notesCount: 1,
 		isSensitive: false,
 		allowRenoteToExternal: false,
+		callFollowersOnly: true,
+		callEnabled: true,
+		callAvailable: true,
 	};
 }
 

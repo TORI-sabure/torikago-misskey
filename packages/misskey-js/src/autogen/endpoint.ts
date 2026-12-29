@@ -183,6 +183,20 @@ import type {
 	BubbleGameRankingRequest,
 	BubbleGameRankingResponse,
 	BubbleGameRegisterRequest,
+	ChannelsBlacklistAddRequest,
+	ChannelsBlacklistListRequest,
+	ChannelsBlacklistListResponse,
+	ChannelsBlacklistRemoveRequest,
+	ChannelsCallEndRequest,
+	ChannelsCallJoinRequest,
+	ChannelsCallJoinResponse,
+	ChannelsCallLeaveRequest,
+	ChannelsCallLeaveResponse,
+	ChannelsCallMuteRequest,
+	ChannelsCallSignalRequest,
+	ChannelsCallSignalResponse,
+	ChannelsCallStateRequest,
+	ChannelsCallStateResponse,
 	ChannelsCreateRequest,
 	ChannelsCreateResponse,
 	ChannelsFavoriteRequest,
@@ -727,6 +741,7 @@ export type Endpoints = {
 	'admin/emoji/set-category-bulk': { req: AdminEmojiSetCategoryBulkRequest; res: EmptyResponse };
 	'admin/emoji/set-license-bulk': { req: AdminEmojiSetLicenseBulkRequest; res: EmptyResponse };
 	'admin/emoji/update': { req: AdminEmojiUpdateRequest; res: EmptyResponse };
+	'admin/end-all-channel-calls': { req: EmptyRequest; res: EmptyResponse };
 	'admin/federation/delete-all-files': { req: AdminFederationDeleteAllFilesRequest; res: EmptyResponse };
 	'admin/federation/refresh-remote-instance-metadata': { req: AdminFederationRefreshRemoteInstanceMetadataRequest; res: EmptyResponse };
 	'admin/federation/remove-all-following': { req: AdminFederationRemoveAllFollowingRequest; res: EmptyResponse };
@@ -809,6 +824,15 @@ export type Endpoints = {
 	'blocking/list': { req: BlockingListRequest; res: BlockingListResponse };
 	'bubble-game/ranking': { req: BubbleGameRankingRequest; res: BubbleGameRankingResponse };
 	'bubble-game/register': { req: BubbleGameRegisterRequest; res: EmptyResponse };
+	'channels/blacklist/add': { req: ChannelsBlacklistAddRequest; res: EmptyResponse };
+	'channels/blacklist/list': { req: ChannelsBlacklistListRequest; res: ChannelsBlacklistListResponse };
+	'channels/blacklist/remove': { req: ChannelsBlacklistRemoveRequest; res: EmptyResponse };
+	'channels/call/end': { req: ChannelsCallEndRequest; res: EmptyResponse };
+	'channels/call/join': { req: ChannelsCallJoinRequest; res: ChannelsCallJoinResponse };
+	'channels/call/leave': { req: ChannelsCallLeaveRequest; res: ChannelsCallLeaveResponse };
+	'channels/call/mute': { req: ChannelsCallMuteRequest; res: EmptyResponse };
+	'channels/call/signal': { req: ChannelsCallSignalRequest; res: ChannelsCallSignalResponse };
+	'channels/call/state': { req: ChannelsCallStateRequest; res: ChannelsCallStateResponse };
 	'channels/create': { req: ChannelsCreateRequest; res: ChannelsCreateResponse };
 	'channels/favorite': { req: ChannelsFavoriteRequest; res: EmptyResponse };
 	'channels/featured': { req: EmptyRequest; res: ChannelsFeaturedResponse };

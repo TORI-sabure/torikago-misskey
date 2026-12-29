@@ -149,6 +149,30 @@ SPDX-License-Identifier: AGPL-3.0-only
 					</MkFolder>
 				</SearchMarker>
 
+				<SearchMarker :keywords="['channel', 'call', 'voice']">
+					<MkFolder>
+						<template #icon><SearchIcon><i class="ti ti-phone-call"></i></SearchIcon></template>
+						<template #label><SearchLabel>{{ i18n.ts._channel.adminCallTitle }}</SearchLabel></template>
+
+						<div class="_gaps">
+							<MkSwitch v-model="channelCallEnabled" @change="onChange_channelCallEnabled">
+								<template #label>{{ i18n.ts._channel.adminCallEnabled }}</template>
+								<template #caption>{{ i18n.ts._channel.adminCallEnabledDescription }}</template>
+							</MkSwitch>
+							<MkTextarea v-model="channelCallAllowedChannelIds">
+								<template #label>{{ i18n.ts._channel.adminCallAllowedChannels }}</template>
+								<template #caption>{{ i18n.ts._channel.adminCallChannelsDescription }}</template>
+							</MkTextarea>
+							<MkTextarea v-model="channelCallDeniedChannelIds">
+								<template #label>{{ i18n.ts._channel.adminCallDeniedChannels }}</template>
+								<template #caption>{{ i18n.ts._channel.adminCallChannelsDescription }}</template>
+							</MkTextarea>
+							<MkButton primary @click="save_channelCallChannels">{{ i18n.ts.save }}</MkButton>
+							<MkButton danger @click="endAllChannelCalls">{{ i18n.ts._channel.adminEndAllCalls }}</MkButton>
+						</div>
+					</MkFolder>
+				</SearchMarker>
+
 				<SearchMarker :keywords="['sensitive', 'words']">
 					<MkFolder>
 						<template #icon><SearchIcon><i class="ti ti-message-exclamation"></i></SearchIcon></template>
@@ -296,6 +320,9 @@ const {
 	initialValue: meta.ugcVisibilityForVisitor,
 });
 const sensitiveWords = ref(meta.sensitiveWords.join('\n'));
+const channelCallEnabled = ref(meta.channelCallEnabled);
+const channelCallAllowedChannelIds = ref(meta.channelCallAllowedChannelIds.join('\n'));
+const channelCallDeniedChannelIds = ref(meta.channelCallDeniedChannelIds.join('\n'));
 const prohibitedWords = ref(meta.prohibitedWords.join('\n'));
 const prohibitedWordsForNameOfUser = ref(meta.prohibitedWordsForNameOfUser.join('\n'));
 const hiddenTags = ref(meta.hiddenTags.join('\n'));
@@ -555,6 +582,29 @@ function save_preservedUsernames() {
 		preservedUsernames: preservedUsernames.value.split('\n'),
 	}).then(() => {
 		fetchInstance(true);
+	});
+}
+
+function onChange_channelCallEnabled(value: boolean) {
+	os.apiWithDialog('admin/update-meta', {
+		channelCallEnabled: value,
+	});
+}
+
+async function endAllChannelCalls() {
+	const { canceled } = await os.confirm({
+		type: 'warning',
+		text: i18n.ts._channel.adminEndAllCallsConfirm,
+	});
+	if (canceled) return;
+	await os.apiWithDialog('admin/end-all-channel-calls', {});
+}
+
+function save_channelCallChannels() {
+	const toIds = (text: string) => text.split('\n').map(s => s.trim()).filter(Boolean);
+	os.apiWithDialog('admin/update-meta', {
+		channelCallAllowedChannelIds: toIds(channelCallAllowedChannelIds.value),
+		channelCallDeniedChannelIds: toIds(channelCallDeniedChannelIds.value),
 	});
 }
 

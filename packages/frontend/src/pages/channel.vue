@@ -40,6 +40,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 			<MkStreamingNotesTimeline :key="channelId" src="channel" :channel="channelId"/>
 		</div>
+		<div v-else-if="channel && tab === 'call'" class="_panel">
+			<MkChannelCall :key="channel.id" :channel="channel"/>
+		</div>
 		<div v-else-if="tab === 'featured'">
 			<MkNotesTimeline :paginator="featuredPaginator"/>
 		</div>
@@ -78,6 +81,8 @@ import { useInterval } from '@@/js/use-interval.js';
 import type { PageHeaderItem } from '@/types/page-header.js';
 import MkPostForm from '@/components/MkPostForm.vue';
 import MkStreamingNotesTimeline from '@/components/MkStreamingNotesTimeline.vue';
+import MkChannelCall from './channel.call.vue';
+import { callSession } from '@/utility/channel-call-session.js';
 import XChannelFollowButton from '@/components/MkChannelFollowButton.vue';
 import * as os from '@/os.js';
 import { misskeyApi } from '@/utility/misskey-api.js';
@@ -108,6 +113,14 @@ const props = defineProps<{
 
 const tab = ref('overview');
 
+// 通話バーから「通話」タブを開く要求を受け取る
+watch(() => callSession.focusRequest.seq, () => {
+	if (callSession.focusRequest.channelId === props.channelId) {
+		tab.value = 'call';
+		callSession.focusRequest = { channelId: null, seq: callSession.focusRequest.seq };
+	}
+});
+
 const channel = ref<Misskey.entities.Channel | null>(null);
 const favorited = ref(false);
 const searchQuery = ref('');
@@ -136,6 +149,13 @@ watch(() => props.channelId, async () => {
 	favorited.value = _channel.isFavorited ?? false;
 	if (favorited.value || _channel.isFollowing) {
 		tab.value = 'timeline';
+	}
+	// 通話バーから開かれた場合は、通話タブを開く (要求は一度だけ使う)
+	if (callSession.focusRequest.channelId === props.channelId) {
+		if (_channel.callAvailable && (_channel.isFollowing || !_channel.callFollowersOnly)) {
+			tab.value = 'call';
+		}
+		callSession.focusRequest = { channelId: null, seq: callSession.focusRequest.seq };
 	}
 
 	if ((favorited.value || _channel.isFollowing) && _channel.lastNotedAt) {
@@ -323,6 +343,8 @@ const headerActions = computed(() => {
 	}
 });
 
+const callTabAvailable = computed(() => channel.value != null && $i != null && channel.value.callAvailable && (channel.value.isFollowing || !channel.value.callFollowersOnly));
+
 const headerTabs = computed(() => [{
 	key: 'overview',
 	title: i18n.ts.overview,
@@ -331,7 +353,11 @@ const headerTabs = computed(() => [{
 	key: 'timeline',
 	title: i18n.ts.timeline,
 	icon: 'ti ti-home',
-}, {
+}, ...(callTabAvailable.value ? [{
+	key: 'call',
+	title: i18n.ts.channelCall,
+	icon: 'ti ti-phone-call',
+}] : []), {
 	key: 'featured',
 	title: i18n.ts.featured,
 	icon: 'ti ti-bolt',

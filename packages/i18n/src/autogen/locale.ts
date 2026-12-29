@@ -849,6 +849,50 @@ export interface Locale extends ILocale {
      */
     "federation": string;
     /**
+     * 通話
+     */
+    "channelCall": string;
+    /**
+     * 参加
+     */
+    "channelCallJoin": string;
+    /**
+     * 退出
+     */
+    "channelCallLeave": string;
+    /**
+     * ミュート
+     */
+    "channelCallMute": string;
+    /**
+     * ミュート解除
+     */
+    "channelCallUnmute": string;
+    /**
+     * マイクを使用できないため、通話に参加できません。
+     */
+    "channelCallNoMic": string;
+    /**
+     * 通話はありません
+     */
+    "channelCallNobody": string;
+    /**
+     * 通話中（{count}人）
+     */
+    "channelCallInProgress": ParameterizedString<"count">;
+    /**
+     * 通話の参加人数が上限に達しています。
+     */
+    "channelCallFull": string;
+    /**
+     * このチャンネルでは通話を利用できません。
+     */
+    "channelCallNotAvailable": string;
+    /**
+     * {name} で通話中
+     */
+    "channelCallOngoingIn": ParameterizedString<"name">;
+    /**
      * サーバー
      */
     "instances": string;
@@ -8989,6 +9033,110 @@ export interface Locale extends ILocale {
          * チャンネル外へのリノートと引用リノートを許可する
          */
         "allowRenoteToExternal": string;
+        /**
+         * チャンネル内通話を利用する
+         */
+        "callEnabled": string;
+        /**
+         * 通話に参加できるユーザーはチャンネルをフォロー中のユーザーのみにする
+         */
+        "callFollowersOnly": string;
+        /**
+         * オフにすると、チャンネルを見られるすべてのユーザーが通話に参加できます。
+         */
+        "callFollowersOnlyDescription": string;
+        /**
+         * サーバーの設定により、このチャンネルでは通話を利用できません。
+         */
+        "callDisabledByServer": string;
+        /**
+         * チャンネル内通話
+         */
+        "adminCallTitle": string;
+        /**
+         * ブラックリスト
+         */
+        "blacklist": string;
+        /**
+         * ブラックリストに入ったユーザーは、このチャンネルを閲覧・投稿・通話に参加できなくなります。通話中であれば、すぐに退出させられます。
+         */
+        "blacklistDescription": string;
+        /**
+         * ユーザーを追加
+         */
+        "blacklistAddUser": string;
+        /**
+         * ブラックリストに入れる
+         */
+        "blacklistAdd": string;
+        /**
+         * 削除
+         */
+        "blacklistRemove": string;
+        /**
+         * ブラックリストに入っているユーザーはいません
+         */
+        "blacklistEmpty": string;
+        /**
+         * {name} をブラックリストに入れますか？ このチャンネルを閲覧・投稿・通話できなくなり、通話中であれば即座に退出させられます。
+         */
+        "blacklistConfirm": ParameterizedString<"name">;
+        /**
+         * ミュートにする
+         */
+        "muteUser": string;
+        /**
+         * ミュートを解除する
+         */
+        "unmuteUser": string;
+        /**
+         * チャンネル管理者によってミュートされています
+         */
+        "muteByAdmin": string;
+        /**
+         * チャンネル管理者によって通話から退出させられました
+         */
+        "kickedFromCall": string;
+        /**
+         * 通話を強制終了
+         */
+        "endCall": string;
+        /**
+         * 通話を強制終了しますか？参加中の全員が退出します。
+         */
+        "endCallConfirm": string;
+        /**
+         * チャンネル管理者によって通話が終了されました
+         */
+        "endedByAdmin": string;
+        /**
+         * サーバー内の全ての通話を強制終了
+         */
+        "adminEndAllCalls": string;
+        /**
+         * サーバー内で行われているすべての通話を強制終了しますか？参加中の全員が退出します。
+         */
+        "adminEndAllCallsConfirm": string;
+        /**
+         * チャンネル内通話を全チャンネルで許可する
+         */
+        "adminCallEnabled": string;
+        /**
+         * オフにすると、下の「通話を許可するチャンネル」に指定したチャンネル以外では通話を利用できません。
+         */
+        "adminCallEnabledDescription": string;
+        /**
+         * 通話を許可するチャンネル（ID を1行に1つ）
+         */
+        "adminCallAllowedChannels": string;
+        /**
+         * 通話を不許可にするチャンネル（ID を1行に1つ）
+         */
+        "adminCallDeniedChannels": string;
+        /**
+         * ここで指定したチャンネルは、上の全体の設定より優先されます。
+         */
+        "adminCallChannelsDescription": string;
     };
     "_menuDisplay": {
         /**
@@ -9777,6 +9925,10 @@ export interface Locale extends ILocale {
          * ユーザーのバーナーを削除する
          */
         "write:admin:unset-user-banner": string;
+        /**
+         * サーバー内の全ての通話を強制終了する
+         */
+        "write:admin:end-all-channel-calls": string;
         /**
          * ユーザーの凍結を解除する
          */
@@ -11100,6 +11252,14 @@ export interface Locale extends ILocale {
          */
         "achievementEarned": string;
         /**
+         * 通話が開始されました
+         */
+        "channelCall": string;
+        /**
+         * フォロー中のチャンネルで通話が始まりました
+         */
+        "channelCallJoinable": string;
+        /**
          * 通知テスト
          */
         "testNotification": string;
@@ -11216,6 +11376,10 @@ export interface Locale extends ILocale {
              * 実績の獲得
              */
             "achievementEarned": string;
+            /**
+             * チャンネルでの通話の開始
+             */
+            "channelCall": string;
             /**
              * エクスポートが完了した
              */

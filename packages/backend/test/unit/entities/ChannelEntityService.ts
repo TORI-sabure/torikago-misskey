@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 import { In } from 'typeorm';
 import { ChannelEntityService } from '@/core/entities/ChannelEntityService.js';
@@ -11,10 +11,11 @@ import type { ChannelFavoritesRepository, ChannelFollowingsRepository, ChannelMu
 import type { DriveFileEntityService } from '@/core/entities/DriveFileEntityService.js';
 import type { NoteEntityService } from '@/core/entities/NoteEntityService.js';
 import type { IdService } from '@/core/IdService.js';
+import type { MetaService } from '@/core/MetaService.js';
 
 describe('ChannelEntityService pinned notes', () => {
 	const pinIds = Array.from({ length: 50 }, (_, i) => `note${i}`);
-	const channel = mock<MiChannel>({ id: 'channel1', bannerId: null, lastNotedAt: null, pinnedNoteIds: [...pinIds, 'extra'] });
+	const channel = mock<MiChannel>({ id: 'channel1', bannerId: null, lastNotedAt: null, callEnabled: true, pinnedNoteIds: [...pinIds, 'extra'] });
 	const firstNote = mock<MiNote>({ id: pinIds[0] });
 	const lastNote = mock<MiNote>({ id: pinIds[49] });
 
@@ -41,6 +42,13 @@ describe('ChannelEntityService pinned notes', () => {
 		service = new ChannelEntityService(
 			channels, mock<ChannelFollowingsRepository>(), mock<ChannelFavoritesRepository>(),
 			mock<ChannelMutingRepository>(), notes, driveFiles, noteEntities, mock<DriveFileEntityService>(), ids,
+			mock<MetaService>({
+				fetch: vi.fn().mockResolvedValue({
+					channelCallEnabled: true,
+					channelCallAllowedChannelIds: [],
+					channelCallDeniedChannelIds: [],
+				}),
+			}),
 		);
 	});
 
@@ -53,7 +61,7 @@ describe('ChannelEntityService pinned notes', () => {
 	});
 
 	test('bounds detailed batch loading and keeps the first occurrence of each pin', async () => {
-		const duplicatePins = mock<MiChannel>({ id: 'channel2', bannerId: null, lastNotedAt: null, pinnedNoteIds: [lastNote.id, firstNote.id, lastNote.id] });
+		const duplicatePins = mock<MiChannel>({ id: 'channel2', bannerId: null, lastNotedAt: null, callEnabled: true, pinnedNoteIds: [lastNote.id, firstNote.id, lastNote.id] });
 		const [result, duplicateResult] = await service.packMany([channel, duplicatePins], null, true);
 
 		expect(notes.find).toHaveBeenCalledWith({ where: { id: In(pinIds) } });

@@ -98,4 +98,22 @@ export class MiChannel {
 		default: true,
 	})
 	public allowRenoteToExternal: boolean;
+
+	/** 通話に参加できるのをフォロー中 (メンバー) のユーザーに限るか */
+	@Column('boolean', {
+		default: true,
+	})
+	public callFollowersOnly: boolean;
+
+	/** チャンネル管理者がチャンネル内通話を利用するか (サーバー全体の設定とは AND で判定) */
+	@Column('boolean', {
+		default: true,
+	})
+	public callEnabled: boolean;
+
+	/** チャンネルからブロックされたユーザー (チャンネルを閲覧・投稿・参加できない) */
+	@Column('varchar', {
+		length: 1024, array: true, default: '{}',
+	})
+	public blacklistedUserIds: string[];
 }

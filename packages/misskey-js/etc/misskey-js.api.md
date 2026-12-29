@@ -679,6 +679,29 @@ export type Channels = {
             follow: (payload: UserDetailedNotMe) => void;
             followed: (payload: UserDetailed | UserLite) => void;
             unfollow: (payload: UserDetailed) => void;
+            channelCallKicked: (payload: {
+                channelId: string;
+            }) => void;
+            channelCallMuted: (payload: {
+                channelId: string;
+                muted: boolean;
+            }) => void;
+            channelCallEnded: (payload: {
+                channelId: string;
+            }) => void;
+            channelCallSignal: (payload: {
+                channelId: string;
+                fromUserId: string;
+                description?: {
+                    type: string;
+                    sdp?: string | null;
+                } | null;
+                candidate?: {
+                    candidate: string;
+                    sdpMid: string | null;
+                    sdpMLineIndex: number | null;
+                } | null;
+            }) => void;
             meUpdated: (payload: UserDetailed) => void;
             pageEvent: (payload: PageEvent) => void;
             urlUploadFinished: (payload: {
@@ -959,6 +982,48 @@ export type Channels = {
         };
     };
 };
+
+// @public (undocumented)
+type ChannelsBlacklistAddRequest = operations['channels___blacklist___add']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsBlacklistListRequest = operations['channels___blacklist___list']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsBlacklistListResponse = operations['channels___blacklist___list']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsBlacklistRemoveRequest = operations['channels___blacklist___remove']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallEndRequest = operations['channels___call___end']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallJoinRequest = operations['channels___call___join']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallJoinResponse = operations['channels___call___join']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallLeaveRequest = operations['channels___call___leave']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallLeaveResponse = operations['channels___call___leave']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallMuteRequest = operations['channels___call___mute']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallSignalRequest = operations['channels___call___signal']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallSignalResponse = operations['channels___call___signal']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallStateRequest = operations['channels___call___state']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallStateResponse = operations['channels___call___state']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type ChannelsCreateRequest = operations['channels___create']['requestBody']['content']['application/json'];
@@ -1735,6 +1800,20 @@ declare namespace entities {
         BubbleGameRankingRequest,
         BubbleGameRankingResponse,
         BubbleGameRegisterRequest,
+        ChannelsBlacklistAddRequest,
+        ChannelsBlacklistListRequest,
+        ChannelsBlacklistListResponse,
+        ChannelsBlacklistRemoveRequest,
+        ChannelsCallEndRequest,
+        ChannelsCallJoinRequest,
+        ChannelsCallJoinResponse,
+        ChannelsCallLeaveRequest,
+        ChannelsCallLeaveResponse,
+        ChannelsCallMuteRequest,
+        ChannelsCallSignalRequest,
+        ChannelsCallSignalResponse,
+        ChannelsCallStateRequest,
+        ChannelsCallStateResponse,
         ChannelsCreateRequest,
         ChannelsCreateResponse,
         ChannelsFavoriteRequest,
@@ -3195,7 +3274,7 @@ type Notification_2 = components['schemas']['Notification'];
 type NotificationsCreateRequest = operations['notifications___create']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
-export const notificationTypes: readonly ["note", "follow", "mention", "reply", "renote", "quote", "reaction", "pollEnded", "scheduledNotePosted", "scheduledNotePostFailed", "receiveFollowRequest", "followRequestAccepted", "app", "roleAssigned", "chatRoomInvitationReceived", "achievementEarned", "exportCompleted", "test", "login", "createToken"];
+export const notificationTypes: readonly ["note", "follow", "mention", "reply", "renote", "quote", "reaction", "pollEnded", "scheduledNotePosted", "scheduledNotePostFailed", "receiveFollowRequest", "followRequestAccepted", "app", "roleAssigned", "chatRoomInvitationReceived", "channelCall", "achievementEarned", "exportCompleted", "test", "login", "createToken"];
 
 // @public (undocumented)
 export function nyaize(text: string): string;
@@ -3258,7 +3337,7 @@ type PartialRolePolicyOverride = Partial<{
 }>;
 
 // @public (undocumented)
-export const permissions: readonly ["read:account", "write:account", "read:blocks", "write:blocks", "read:drive", "write:drive", "read:favorites", "write:favorites", "read:following", "write:following", "read:messaging", "write:messaging", "read:mutes", "write:mutes", "write:notes", "read:notifications", "write:notifications", "read:reactions", "write:reactions", "write:votes", "read:pages", "write:pages", "write:page-likes", "read:page-likes", "read:user-groups", "write:user-groups", "read:channels", "write:channels", "read:gallery", "write:gallery", "read:gallery-likes", "write:gallery-likes", "read:flash", "write:flash", "read:flash-likes", "write:flash-likes", "read:admin:abuse-user-reports", "write:admin:delete-account", "write:admin:delete-all-files-of-a-user", "read:admin:index-stats", "read:admin:table-stats", "read:admin:user-ips", "read:admin:meta", "write:admin:reset-password", "write:admin:resolve-abuse-user-report", "write:admin:send-email", "read:admin:server-info", "read:admin:show-moderation-log", "read:admin:show-user", "write:admin:suspend-user", "write:admin:unset-mfa", "write:admin:unset-user-avatar", "write:admin:unset-user-banner", "write:admin:unsuspend-user", "write:admin:meta", "write:admin:user-note", "write:admin:roles", "read:admin:roles", "write:admin:relays", "read:admin:relays", "write:admin:invite-codes", "read:admin:invite-codes", "write:admin:announcements", "read:admin:announcements", "write:admin:avatar-decorations", "read:admin:avatar-decorations", "write:admin:federation", "write:admin:account", "read:admin:account", "write:admin:emoji", "write:admin:disliked-emojis", "read:admin:emoji", "write:admin:queue", "read:admin:queue", "write:admin:promo", "write:admin:drive", "read:admin:drive", "write:admin:ad", "read:admin:ad", "write:invite-codes", "read:invite-codes", "write:clip-favorite", "read:clip-favorite", "read:federation", "write:report-abuse", "write:chat", "read:chat"];
+export const permissions: readonly ["read:account", "write:account", "read:blocks", "write:blocks", "read:drive", "write:drive", "read:favorites", "write:favorites", "read:following", "write:following", "read:messaging", "write:messaging", "read:mutes", "write:mutes", "write:notes", "read:notifications", "write:notifications", "read:reactions", "write:reactions", "write:votes", "read:pages", "write:pages", "write:page-likes", "read:page-likes", "read:user-groups", "write:user-groups", "read:channels", "write:channels", "read:gallery", "write:gallery", "read:gallery-likes", "write:gallery-likes", "read:flash", "write:flash", "read:flash-likes", "write:flash-likes", "read:admin:abuse-user-reports", "write:admin:delete-account", "write:admin:delete-all-files-of-a-user", "read:admin:index-stats", "read:admin:table-stats", "read:admin:user-ips", "read:admin:meta", "write:admin:reset-password", "write:admin:resolve-abuse-user-report", "write:admin:send-email", "read:admin:server-info", "read:admin:show-moderation-log", "read:admin:show-user", "write:admin:suspend-user", "write:admin:unset-mfa", "write:admin:unset-user-avatar", "write:admin:unset-user-banner", "write:admin:end-all-channel-calls", "write:admin:unsuspend-user", "write:admin:meta", "write:admin:user-note", "write:admin:roles", "read:admin:roles", "write:admin:relays", "read:admin:relays", "write:admin:invite-codes", "read:admin:invite-codes", "write:admin:announcements", "read:admin:announcements", "write:admin:avatar-decorations", "read:admin:avatar-decorations", "write:admin:federation", "write:admin:account", "read:admin:account", "write:admin:emoji", "write:admin:disliked-emojis", "read:admin:emoji", "write:admin:queue", "read:admin:queue", "write:admin:promo", "write:admin:drive", "read:admin:drive", "write:admin:ad", "read:admin:ad", "write:invite-codes", "read:invite-codes", "write:clip-favorite", "read:clip-favorite", "read:federation", "write:report-abuse", "write:chat", "read:chat"];
 
 // @public (undocumented)
 type PingResponse = operations['ping']['responses']['200']['content']['application/json'];
@@ -3837,8 +3916,8 @@ type VerifyEmailRequest = operations['verify-email']['requestBody']['content']['
 // Warnings were encountered during analysis:
 //
 // src/streaming.ts:57:3 - (ae-forgotten-export) The symbol "ReconnectingWebSocket" needs to be exported by the entry point index.d.ts
-// src/streaming.types.ts:236:4 - (ae-forgotten-export) The symbol "ReversiUpdateKey" needs to be exported by the entry point index.d.ts
-// src/streaming.types.ts:251:4 - (ae-forgotten-export) The symbol "ReversiUpdateSettings" needs to be exported by the entry point index.d.ts
+// src/streaming.types.ts:240:4 - (ae-forgotten-export) The symbol "ReversiUpdateKey" needs to be exported by the entry point index.d.ts
+// src/streaming.types.ts:255:4 - (ae-forgotten-export) The symbol "ReversiUpdateSettings" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

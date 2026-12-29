@@ -185,6 +185,9 @@ export class NotificationEntityService implements OnModuleInit {
 			...(notification.type === 'achievementEarned' ? {
 				achievement: notification.achievement,
 			} : {}),
+			...(notification.type === 'channelCall' ? {
+				channelId: notification.channelId,
+			} : {}),
 			...(notification.type === 'exportCompleted' ? {
 				exportedEntity: notification.exportedEntity,
 				fileId: notification.fileId,

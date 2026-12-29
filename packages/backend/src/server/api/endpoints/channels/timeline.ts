@@ -33,6 +33,12 @@ export const meta = {
 	},
 
 	errors: {
+		blacklisted: {
+			message: 'You are blacklisted from this channel.',
+			code: 'BLACKLISTED',
+			id: '981b6627-9db7-4b07-8cb3-1b2d2d6cd262',
+		},
+
 		noSuchChannel: {
 			message: 'No such channel.',
 			code: 'NO_SUCH_CHANNEL',
@@ -84,6 +90,9 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 			if (channel == null) {
 				throw new ApiError(meta.errors.noSuchChannel);
+			}
+			if (me && channel.blacklistedUserIds.includes(me.id)) {
+				throw new ApiError(meta.errors.blacklisted);
 			}
 
 			if (me) this.activeUsersChart.read(me);

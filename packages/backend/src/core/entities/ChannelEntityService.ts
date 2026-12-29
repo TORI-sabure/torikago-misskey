@@ -21,6 +21,8 @@ import type { MiChannel } from '@/models/Channel.js';
 import { bindThis } from '@/decorators.js';
 import { IdService } from '@/core/IdService.js';
 import { MAX_CHANNEL_PINNED_NOTES } from '@/const.js';
+import { MetaService } from '@/core/MetaService.js';
+import { isChannelCallAvailable } from '@/core/ChannelCallService.js';
 import { DriveFileEntityService } from './DriveFileEntityService.js';
 import { NoteEntityService } from './NoteEntityService.js';
 
@@ -47,6 +49,7 @@ export class ChannelEntityService {
 		private noteEntityService: NoteEntityService,
 		private driveFileEntityService: DriveFileEntityService,
 		private idService: IdService,
+		private metaService: MetaService,
 	) {
 	}
 
@@ -124,6 +127,9 @@ export class ChannelEntityService {
 			notesCount: channel.notesCount,
 			isSensitive: channel.isSensitive,
 			allowRenoteToExternal: channel.allowRenoteToExternal,
+			callFollowersOnly: channel.callFollowersOnly,
+			callEnabled: channel.callEnabled,
+			callAvailable: isChannelCallAvailable(await this.metaService.fetch(), channel),
 
 			...(me ? {
 				isFollowing,

@@ -56,6 +56,26 @@ export interface MainEventTypes {
 	followed: Packed<'UserLite'>;
 	unfollow: Packed<'UserDetailedNotMe'>;
 	meUpdated: Packed<'MeDetailed'>;
+	// チャンネルのグループ通話のシグナリング (SDP / ICE candidate) を相手に中継する
+	// 通話から退出させられた (ブラックリストに追加された)
+	channelCallKicked: {
+		channelId: string;
+	};
+	// 通話中のミュートの変更 (チャンネル管理者による)
+	channelCallMuted: {
+		channelId: string;
+		muted: boolean;
+	};
+	// 通話がチャンネル管理者によって強制終了された
+	channelCallEnded: {
+		channelId: string;
+	};
+	channelCallSignal: {
+		channelId: string;
+		fromUserId: string;
+		description?: { type: string; sdp?: string | null; } | null;
+		candidate?: { candidate: string; sdpMid: string | null; sdpMLineIndex: number | null; } | null;
+	};
 	pageEvent: {
 		pageId: MiPage['id'];
 		event: string;
