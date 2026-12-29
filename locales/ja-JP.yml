@@ -2386,6 +2386,9 @@ _channel:
   unmuteUser: "ミュートを解除する"
   muteByAdmin: "チャンネル管理者によってミュートされています"
   kickedFromCall: "チャンネル管理者によって通話から退出させられました"
+  endCall: "通話を強制終了"
+  endCallConfirm: "通話を強制終了しますか？参加中の全員が退出します。"
+  endedByAdmin: "チャンネル管理者によって通話が終了されました"
 
 _menuDisplay:
   sideFull: "横"

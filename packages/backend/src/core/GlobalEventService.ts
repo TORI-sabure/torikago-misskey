@@ -66,6 +66,10 @@ export interface MainEventTypes {
 		channelId: string;
 		muted: boolean;
 	};
+	// 通話がチャンネル管理者によって強制終了された
+	channelCallEnded: {
+		channelId: string;
+	};
 	channelCallSignal: {
 		channelId: string;
 		fromUserId: string;

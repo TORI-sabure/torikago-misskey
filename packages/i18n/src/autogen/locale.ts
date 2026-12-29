@@ -9098,6 +9098,18 @@ export interface Locale extends ILocale {
          */
         "kickedFromCall": string;
         /**
+         * 通話を強制終了
+         */
+        "endCall": string;
+        /**
+         * 通話を強制終了しますか？参加中の全員が退出します。
+         */
+        "endCallConfirm": string;
+        /**
+         * チャンネル管理者によって通話が終了されました
+         */
+        "endedByAdmin": string;
+        /**
          * チャンネル内通話を全チャンネルで許可する
          */
         "adminCallEnabled": string;

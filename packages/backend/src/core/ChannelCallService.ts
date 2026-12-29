@@ -117,6 +117,15 @@ export class ChannelCallService {
 		}
 	}
 
+	/** 通話を強制終了する (参加者全員を退出させる)。退出させた参加者の userId の一覧を返す */
+	@bindThis
+	public async end(channelId: string): Promise<string[]> {
+		const key = this.key(channelId);
+		const userIds = await this.redisClient.hkeys(key);
+		await this.redisClient.del(key);
+		return userIds;
+	}
+
 	/** 通話から退出する */
 	@bindThis
 	public async leave(channelId: string, userId: string): Promise<void> {

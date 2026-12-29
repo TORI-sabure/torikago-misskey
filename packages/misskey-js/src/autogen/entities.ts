@@ -190,6 +190,7 @@ export type ChannelsBlacklistAddRequest = operations['channels___blacklist___add
 export type ChannelsBlacklistListRequest = operations['channels___blacklist___list']['requestBody']['content']['application/json'];
 export type ChannelsBlacklistListResponse = operations['channels___blacklist___list']['responses']['200']['content']['application/json'];
 export type ChannelsBlacklistRemoveRequest = operations['channels___blacklist___remove']['requestBody']['content']['application/json'];
+export type ChannelsCallEndRequest = operations['channels___call___end']['requestBody']['content']['application/json'];
 export type ChannelsCallJoinRequest = operations['channels___call___join']['requestBody']['content']['application/json'];
 export type ChannelsCallJoinResponse = operations['channels___call___join']['responses']['200']['content']['application/json'];
 export type ChannelsCallLeaveRequest = operations['channels___call___leave']['requestBody']['content']['application/json'];

@@ -45,6 +45,7 @@ export type Channels = {
 			unfollow: (payload: UserDetailed) => void; // 自分が他人をフォロー解除したとき
 			channelCallKicked: (payload: { channelId: string; }) => void; // 通話から退出させられた (ブラックリスト追加)
 			channelCallMuted: (payload: { channelId: string; muted: boolean; }) => void; // 管理者によるミュートの変更
+			channelCallEnded: (payload: { channelId: string; }) => void; // 管理者によって通話が強制終了された
 			channelCallSignal: (payload: { channelId: string; fromUserId: string; description?: { type: string; sdp?: string | null; } | null; candidate?: { candidate: string; sdpMid: string | null; sdpMLineIndex: number | null; } | null; }) => void; // チャンネル通話のシグナリング
 			meUpdated: (payload: UserDetailed) => void;
 			pageEvent: (payload: PageEvent) => void;

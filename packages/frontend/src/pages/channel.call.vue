@@ -18,6 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<MkButton rounded :disabled="callSession.busy || callSession.adminMuted" @click="toggleMute()"><i :class="callSession.muted ? 'ti ti-microphone-off' : 'ti ti-microphone'"></i> {{ callSession.muted ? i18n.ts.channelCallUnmute : i18n.ts.channelCallMute }}</MkButton>
 				<MkButton rounded danger :disabled="callSession.busy" @click="leaveCall()"><i class="ti ti-phone-off"></i> {{ i18n.ts.channelCallLeave }}</MkButton>
 			</template>
+			<MkButton v-if="isAdmin && participantCount > 0" rounded danger @click="endCall()"><i class="ti ti-phone-off"></i> {{ i18n.ts._channel.endCall }}</MkButton>
 		</div>
 	</div>
 
@@ -44,7 +45,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<i v-if="mutedIds.includes(id)" class="ti ti-microphone-off" :class="$style.mutedIcon"></i>
 		</button>
 	</div>
-	<div v-else :class="$style.empty">{{ i18n.ts.channelCallNobody }}</div>
 </div>
 </template>
 
@@ -121,6 +121,17 @@ async function blacklist(userId: string, name: string): Promise<void> {
 	});
 	if (canceled) return;
 	await os.apiWithDialog('channels/blacklist/add', { channelId: props.channel.id, userId });
+	await refreshOwnState().catch(() => {});
+}
+
+// 通話を強制終了する (参加中の全員が退出させられる)
+async function endCall(): Promise<void> {
+	const { canceled } = await os.confirm({
+		type: 'warning',
+		text: i18n.ts._channel.endCallConfirm,
+	});
+	if (canceled) return;
+	await os.apiWithDialog('channels/call/end', { channelId: props.channel.id });
 	await refreshOwnState().catch(() => {});
 }
 
@@ -247,8 +258,4 @@ onUnmounted(() => {
 	color: var(--MI_THEME-warn);
 }
 
-.empty {
-	margin-top: var(--MI-margin);
-	color: var(--MI_THEME-fgTransparentWeak);
-}
 </style>

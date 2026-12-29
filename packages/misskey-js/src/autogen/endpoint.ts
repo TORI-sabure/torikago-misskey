@@ -187,6 +187,7 @@ import type {
 	ChannelsBlacklistListRequest,
 	ChannelsBlacklistListResponse,
 	ChannelsBlacklistRemoveRequest,
+	ChannelsCallEndRequest,
 	ChannelsCallJoinRequest,
 	ChannelsCallJoinResponse,
 	ChannelsCallLeaveRequest,
@@ -825,6 +826,7 @@ export type Endpoints = {
 	'channels/blacklist/add': { req: ChannelsBlacklistAddRequest; res: EmptyResponse };
 	'channels/blacklist/list': { req: ChannelsBlacklistListRequest; res: ChannelsBlacklistListResponse };
 	'channels/blacklist/remove': { req: ChannelsBlacklistRemoveRequest; res: EmptyResponse };
+	'channels/call/end': { req: ChannelsCallEndRequest; res: EmptyResponse };
 	'channels/call/join': { req: ChannelsCallJoinRequest; res: ChannelsCallJoinResponse };
 	'channels/call/leave': { req: ChannelsCallLeaveRequest; res: ChannelsCallLeaveResponse };
 	'channels/call/mute': { req: ChannelsCallMuteRequest; res: EmptyResponse };

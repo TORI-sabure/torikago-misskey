@@ -63,6 +63,7 @@ function ensureConnection(): void {
 	connection.on('channelCallSignal', onSignal);
 	connection.on('channelCallKicked', onKicked);
 	connection.on('channelCallMuted', onMuted);
+	connection.on('channelCallEnded', onEnded);
 }
 
 // 通話タブを開くよう要求する (通話バーから使う)
@@ -121,6 +122,39 @@ function onKicked(payload: { channelId: string }): void {
 	}).catch(() => {});
 }
 
+// 管理者によって通話が強制終了された
+function onEnded(payload: { channelId: string }): void {
+	if (callSession.channelId !== payload.channelId) return;
+	leaveCall().then(() => {
+		os.alert({ type: 'info', text: i18n.ts._channel.endedByAdmin });
+	}).catch(() => {});
+}
+
+// 参加/退出の効果音。音声ファイルを使わず、短いトーンを WebAudio で鳴らす
+function playCallSound(type: 'join' | 'leave'): void {
+	try {
+		audioCtx ??= new AudioContext();
+		const ctx = audioCtx;
+		if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+		const start = ctx.currentTime;
+		const freqs = type === 'join' ? [660, 880] : [880, 660];
+		freqs.forEach((freq, i) => {
+			const t = start + i * 0.12;
+			const osc = ctx.createOscillator();
+			const gain = ctx.createGain();
+			osc.frequency.value = freq;
+			gain.gain.setValueAtTime(0.0001, t);
+			gain.gain.exponentialRampToValueAtTime(0.15, t + 0.01);
+			gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+			osc.connect(gain).connect(ctx.destination);
+			osc.start(t);
+			osc.stop(t + 0.12);
+		});
+	} catch {
+		// 音が鳴らせない環境では無視する
+	}
+}
+
 function onMuted(payload: { channelId: string; muted: boolean }): void {
 	if (callSession.channelId !== payload.channelId) return;
 	callSession.adminMuted = payload.muted;
@@ -154,8 +188,18 @@ async function refreshSession(): Promise<void> {
 	if (callSession.channelId !== channelId || !callSession.joined) return;
 
 	const me = ensureSignin();
+	// 入退出を検知して効果音を鳴らす (自分以外の参加者の変化のみ)
+	const before = callSession.participants.filter(id => id !== me.id);
+	const others = userIds.filter(id => id !== me.id);
+	const someoneJoined = others.some(id => !before.includes(id));
+	const someoneLeft = before.some(id => !others.includes(id));
 	callSession.participants = userIds;
 	callSession.mutedUserIds = mutedUserIds;
+	if (someoneJoined) {
+		playCallSound('join');
+	} else if (someoneLeft) {
+		playCallSound('leave');
+	}
 	for (const [id, audio] of remoteAudios) {
 		audio.muted = mutedUserIds.includes(id);
 	}
