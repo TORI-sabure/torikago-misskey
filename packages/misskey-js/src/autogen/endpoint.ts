@@ -183,6 +183,11 @@ import type {
 	BubbleGameRankingRequest,
 	BubbleGameRankingResponse,
 	BubbleGameRegisterRequest,
+	ChannelsBlacklistAddRequest,
+	ChannelsBlacklistListRequest,
+	ChannelsBlacklistListResponse,
+	ChannelsBlacklistRemoveRequest,
+	ChannelsCallMuteRequest,
 	ChannelsCallJoinRequest,
 	ChannelsCallJoinResponse,
 	ChannelsCallLeaveRequest,
@@ -817,8 +822,12 @@ export type Endpoints = {
 	'blocking/list': { req: BlockingListRequest; res: BlockingListResponse };
 	'bubble-game/ranking': { req: BubbleGameRankingRequest; res: BubbleGameRankingResponse };
 	'bubble-game/register': { req: BubbleGameRegisterRequest; res: EmptyResponse };
+	'channels/blacklist/add': { req: ChannelsBlacklistAddRequest; res: EmptyResponse };
+	'channels/blacklist/list': { req: ChannelsBlacklistListRequest; res: ChannelsBlacklistListResponse };
+	'channels/blacklist/remove': { req: ChannelsBlacklistRemoveRequest; res: EmptyResponse };
 	'channels/call/join': { req: ChannelsCallJoinRequest; res: ChannelsCallJoinResponse };
 	'channels/call/leave': { req: ChannelsCallLeaveRequest; res: ChannelsCallLeaveResponse };
+	'channels/call/mute': { req: ChannelsCallMuteRequest; res: EmptyResponse };
 	'channels/call/signal': { req: ChannelsCallSignalRequest; res: ChannelsCallSignalResponse };
 	'channels/call/state': { req: ChannelsCallStateRequest; res: ChannelsCallStateResponse };
 	'channels/create': { req: ChannelsCreateRequest; res: ChannelsCreateResponse };
