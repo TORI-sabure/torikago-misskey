@@ -14,12 +14,6 @@ export const meta = {
 	requireCredential: true,
 	requireAdmin: true,
 	kind: 'write:admin:end-all-channel-calls',
-
-	res: {
-		type: 'object',
-		optional: false, nullable: false,
-		properties: {},
-	},
 } as const;
 
 export const paramDef = {
@@ -34,7 +28,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 		private channelCallService: ChannelCallService,
 		private globalEventService: GlobalEventService,
 	) {
-		super(meta, paramDef, async () => {
+		super(meta, paramDef, async (_ps, _me) => {
 			// サーバー内で行われているすべての通話を終了し、参加者全員に通知する
 			const ended = await this.channelCallService.endAll();
 			for (const { channelId, userIds } of ended) {
