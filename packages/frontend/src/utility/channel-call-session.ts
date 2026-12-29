@@ -44,6 +44,31 @@ export const callSession = reactive({
 	focusRequest: { channelId: null as string | null, seq: 0 },
 });
 
+// 自分でミュートしているか (管理者のミュートとは別に保持し、管理者のミュートが解けても自分のミュートは残す)
+let selfMuted = false;
+// リロードしても自分のミュートを残すための保存先 (タブ単位)
+const SELF_MUTE_STORAGE_KEY = 'misskey:channelCallSelfMuted';
+
+function readSelfMute(channelId: string): boolean {
+	try {
+		return window.sessionStorage.getItem(SELF_MUTE_STORAGE_KEY) === channelId;
+	} catch {
+		return false;
+	}
+}
+
+function writeSelfMute(channelId: string | null): void {
+	try {
+		if (channelId != null) {
+			window.sessionStorage.setItem(SELF_MUTE_STORAGE_KEY, channelId);
+		} else {
+			window.sessionStorage.removeItem(SELF_MUTE_STORAGE_KEY);
+		}
+	} catch {
+		// 保存できない環境では、リロード後の復元は行わない
+	}
+}
+
 let localStream: MediaStream | null = null;
 const peers = new Map<string, RTCPeerConnection>();
 const makingOffer = new Map<string, boolean>();
@@ -158,7 +183,7 @@ function playCallSound(type: 'join' | 'leave'): void {
 function onMuted(payload: { channelId: string; muted: boolean }): void {
 	if (callSession.channelId !== payload.channelId) return;
 	callSession.adminMuted = payload.muted;
-	callSession.muted = payload.muted;
+	callSession.muted = payload.muted || selfMuted;
 	applyMic();
 }
 
@@ -207,7 +232,7 @@ async function refreshSession(): Promise<void> {
 	const adminMutedNow = mutedUserIds.includes(me.id);
 	if (adminMutedNow !== callSession.adminMuted) {
 		callSession.adminMuted = adminMutedNow;
-		callSession.muted = adminMutedNow;
+		callSession.muted = adminMutedNow || selfMuted;
 		applyMic();
 	}
 	for (const id of [...peers.keys()]) {
@@ -254,12 +279,18 @@ export async function joinCall(channel: { id: string; name: string }): Promise<v
 
 		localStream = stream;
 		registerAnalyser(me.id, stream);
-		callSession.adminMuted = false;
 		callSession.channelId = channel.id;
 		callSession.channelName = channel.name;
 		callSession.joined = true;
-		callSession.muted = false;
 		callSession.participants = [me.id, ...others];
+		// マイクを開く前に、管理者のミュートと自分のミュートを反映する (リロード後もミュートを維持する)
+		const state = await misskeyApi('channels/call/state', { channelId: channel.id }).catch(() => null);
+		const mutedUserIds = state?.mutedUserIds ?? [];
+		selfMuted = readSelfMute(channel.id);
+		callSession.mutedUserIds = mutedUserIds;
+		callSession.adminMuted = mutedUserIds.includes(me.id);
+		callSession.muted = callSession.adminMuted || selfMuted;
+		applyMic();
 		ensureConnection();
 
 		// 既に参加している人それぞれに接続を張る (接続は参加する側から開始する)
@@ -275,6 +306,8 @@ export async function joinCall(channel: { id: string; name: string }): Promise<v
 export async function leaveCall(): Promise<void> {
 	const channelId = callSession.channelId;
 	if (!callSession.joined || channelId == null) return;
+	selfMuted = false;
+	writeSelfMute(null);
 
 	callSession.busy = true;
 	try {
@@ -298,7 +331,9 @@ export async function leaveCall(): Promise<void> {
 
 export function toggleMute(): void {
 	if (callSession.adminMuted) return;
-	callSession.muted = !callSession.muted;
+	selfMuted = !selfMuted;
+	callSession.muted = selfMuted;
+	writeSelfMute(selfMuted && callSession.channelId != null ? callSession.channelId : null);
 	applyMic();
 }
 

@@ -130,12 +130,15 @@ export class ChannelCallService {
 	@bindThis
 	public async endAll(): Promise<{ channelId: string; userIds: string[] }[]> {
 		const prefix = 'channelCall:';
+		// 接続の keyPrefix は SCAN の MATCH に自動では付かないため、自分で付ける。返ってきたキーからは外して使う
+		const keyPrefix = this.redisClient.options.keyPrefix ?? '';
 		const ended: { channelId: string; userIds: string[] }[] = [];
 		let cursor = '0';
 		do {
-			const [next, keys] = await this.redisClient.scan(cursor, 'MATCH', `${prefix}*`, 'COUNT', 100);
+			const [next, keys] = await this.redisClient.scan(cursor, 'MATCH', `${keyPrefix}${prefix}*`, 'COUNT', 100);
 			cursor = next;
-			for (const key of keys) {
+			for (const fullKey of keys) {
+				const key = fullKey.slice(keyPrefix.length);
 				const userIds = await this.redisClient.hkeys(key);
 				await this.redisClient.del(key);
 				ended.push({ channelId: key.slice(prefix.length), userIds });
