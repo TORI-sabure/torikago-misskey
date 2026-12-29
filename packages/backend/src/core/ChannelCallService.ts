@@ -126,6 +126,24 @@ export class ChannelCallService {
 		return userIds;
 	}
 
+	/** サーバー内のすべての通話を終了する。終了した通話ごとの、チャンネルと参加者 userId の一覧を返す */
+	@bindThis
+	public async endAll(): Promise<{ channelId: string; userIds: string[] }[]> {
+		const prefix = 'channelCall:';
+		const ended: { channelId: string; userIds: string[] }[] = [];
+		let cursor = '0';
+		do {
+			const [next, keys] = await this.redisClient.scan(cursor, 'MATCH', `${prefix}*`, 'COUNT', 100);
+			cursor = next;
+			for (const key of keys) {
+				const userIds = await this.redisClient.hkeys(key);
+				await this.redisClient.del(key);
+				ended.push({ channelId: key.slice(prefix.length), userIds });
+			}
+		} while (cursor !== '0');
+		return ended;
+	}
+
 	/** 通話から退出する */
 	@bindThis
 	public async leave(channelId: string, userId: string): Promise<void> {

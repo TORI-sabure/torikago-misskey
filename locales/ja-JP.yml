@@ -2389,6 +2389,8 @@ _channel:
   endCall: "通話を強制終了"
   endCallConfirm: "通話を強制終了しますか？参加中の全員が退出します。"
   endedByAdmin: "チャンネル管理者によって通話が終了されました"
+  adminEndAllCalls: "サーバー内の全ての通話を強制終了"
+  adminEndAllCallsConfirm: "サーバー内で行われているすべての通話を強制終了しますか？参加中の全員が退出します。"
 
 _menuDisplay:
   sideFull: "横"
@@ -2604,6 +2606,7 @@ _permissions:
   "write:admin:unset-mfa": "ユーザーの二要素認証を解除する"
   "write:admin:unset-user-avatar": "ユーザーのアバターを削除する"
   "write:admin:unset-user-banner": "ユーザーのバーナーを削除する"
+  "write:admin:end-all-channel-calls": "サーバー内の全ての通話を強制終了する"
   "write:admin:unsuspend-user": "ユーザーの凍結を解除する"
   "write:admin:meta": "インスタンスのメタデータを操作する"
   "write:admin:user-note": "モデレーションノートを操作する"

@@ -112,6 +112,7 @@ export * as 'admin/unset-user-avatar' from './endpoints/admin/unset-user-avatar.
 export * as 'admin/unset-user-banner' from './endpoints/admin/unset-user-banner.js';
 export * as 'admin/unsuspend-user' from './endpoints/admin/unsuspend-user.js';
 export * as 'admin/update-abuse-user-report' from './endpoints/admin/update-abuse-user-report.js';
+export * as 'admin/end-all-channel-calls' from './endpoints/admin/end-all-channel-calls.js';
 export * as 'admin/update-meta' from './endpoints/admin/update-meta.js';
 export * as 'admin/update-proxy-account' from './endpoints/admin/update-proxy-account.js';
 export * as 'admin/update-user-note' from './endpoints/admin/update-user-note.js';

@@ -9110,6 +9110,14 @@ export interface Locale extends ILocale {
          */
         "endedByAdmin": string;
         /**
+         * サーバー内の全ての通話を強制終了
+         */
+        "adminEndAllCalls": string;
+        /**
+         * サーバー内で行われているすべての通話を強制終了しますか？参加中の全員が退出します。
+         */
+        "adminEndAllCallsConfirm": string;
+        /**
          * チャンネル内通話を全チャンネルで許可する
          */
         "adminCallEnabled": string;
@@ -9917,6 +9925,10 @@ export interface Locale extends ILocale {
          * ユーザーのバーナーを削除する
          */
         "write:admin:unset-user-banner": string;
+        /**
+         * サーバー内の全ての通話を強制終了する
+         */
+        "write:admin:end-all-channel-calls": string;
         /**
          * ユーザーの凍結を解除する
          */

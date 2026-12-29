@@ -413,6 +413,15 @@ export type paths = {
          */
         post: operations['admin___emoji___update'];
     };
+    '/admin/end-all-channel-calls': {
+        /**
+         * admin/end-all-channel-calls
+         * @description No description provided.
+         *
+         *     **Credential required**: *Yes* / **Permission**: *write:admin:end-all-channel-calls*
+         */
+        post: operations['admin___end-all-channel-calls'];
+    };
     '/admin/federation/delete-all-files': {
         /**
          * admin/federation/delete-all-files
@@ -9131,6 +9140,61 @@ export interface operations {
                 };
             };
         };
+        responses: {
+            /** @description OK (without any results) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+            };
+            /** @description Client error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Authentication error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Forbidden error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description I'm Ai */
+            418: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
+    'admin___end-all-channel-calls': {
         responses: {
             /** @description OK (without any results) */
             204: {

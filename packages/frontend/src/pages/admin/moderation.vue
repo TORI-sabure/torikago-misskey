@@ -168,6 +168,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 								<template #caption>{{ i18n.ts._channel.adminCallChannelsDescription }}</template>
 							</MkTextarea>
 							<MkButton primary @click="save_channelCallChannels">{{ i18n.ts.save }}</MkButton>
+							<MkButton danger @click="endAllChannelCalls">{{ i18n.ts._channel.adminEndAllCalls }}</MkButton>
 						</div>
 					</MkFolder>
 				</SearchMarker>
@@ -588,6 +589,15 @@ function onChange_channelCallEnabled(value: boolean) {
 	os.apiWithDialog('admin/update-meta', {
 		channelCallEnabled: value,
 	});
+}
+
+async function endAllChannelCalls() {
+	const { canceled } = await os.confirm({
+		type: 'warning',
+		text: i18n.ts._channel.adminEndAllCallsConfirm,
+	});
+	if (canceled) return;
+	await os.apiWithDialog('admin/end-all-channel-calls', {});
 }
 
 function save_channelCallChannels() {

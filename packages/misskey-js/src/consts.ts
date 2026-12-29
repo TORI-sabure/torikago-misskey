@@ -102,6 +102,7 @@ export const permissions = [
 	'write:admin:unset-mfa',
 	'write:admin:unset-user-avatar',
 	'write:admin:unset-user-banner',
+	'write:admin:end-all-channel-calls',
 	'write:admin:unsuspend-user',
 	'write:admin:meta',
 	'write:admin:user-note',
