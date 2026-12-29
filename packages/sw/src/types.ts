@@ -46,6 +46,7 @@ export type BadgeNames =
 	| 'chart-arrows'
 	| 'circle-check'
 	| 'medal'
+	| 'phone-call'
 	| 'messages'
 	| 'plus'
 	| 'quote'

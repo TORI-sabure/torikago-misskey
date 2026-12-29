@@ -88,6 +88,24 @@ export class MiMeta {
 	})
 	public sensitiveWords: string[];
 
+	/** チャンネル内通話をサーバー全体で許可するか */
+	@Column('boolean', {
+		default: true,
+	})
+	public channelCallEnabled: boolean;
+
+	/** チャンネル内通話を、サーバー全体の設定に関わらず許可するチャンネル */
+	@Column('varchar', {
+		length: 1024, array: true, default: '{}',
+	})
+	public channelCallAllowedChannelIds: string[];
+
+	/** チャンネル内通話を、サーバー全体の設定に関わらず不許可にするチャンネル */
+	@Column('varchar', {
+		length: 1024, array: true, default: '{}',
+	})
+	public channelCallDeniedChannelIds: string[];
+
 	@Column('varchar', {
 		length: 1024, array: true, default: '{}',
 	})

@@ -27,6 +27,15 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<template #label>{{ i18n.ts._channel.allowRenoteToExternal }}</template>
 			</MkSwitch>
 
+			<MkSwitch v-model="callEnabled">
+				<template #label>{{ i18n.ts._channel.callEnabled }}</template>
+			</MkSwitch>
+			<MkSwitch v-model="callFollowersOnly" :disabled="!callEnabled">
+				<template #label>{{ i18n.ts._channel.callFollowersOnly }}</template>
+				<template #caption>{{ i18n.ts._channel.callFollowersOnlyDescription }}</template>
+			</MkSwitch>
+			<MkInfo v-if="channel && callEnabled && !channel.callAvailable" warn>{{ i18n.ts._channel.callDisabledByServer }}</MkInfo>
+
 			<div>
 				<MkButton v-if="bannerId == null" @click="setBannerImage"><i class="ti ti-plus"></i> {{ i18n.ts._channel.setBanner }}</MkButton>
 				<div v-else-if="bannerUrl">
@@ -80,6 +89,7 @@ import { definePage } from '@/page.js';
 import { i18n } from '@/i18n.js';
 import MkFolder from '@/components/MkFolder.vue';
 import MkSwitch from '@/components/MkSwitch.vue';
+import MkInfo from '@/components/MkInfo.vue';
 import MkTextarea from '@/components/MkTextarea.vue';
 import MkDraggable from '@/components/MkDraggable.vue';
 import { useRouter } from '@/router.js';
@@ -98,6 +108,8 @@ const bannerId = ref<string | null>(null);
 const color = ref('#000000');
 const isSensitive = ref(false);
 const allowRenoteToExternal = ref(true);
+const callEnabled = ref(true);
+const callFollowersOnly = ref(true);
 const pinnedNoteIds = ref<Misskey.entities.Note['id'][]>([]);
 
 watch(() => bannerId.value, async () => {
@@ -125,6 +137,8 @@ async function fetchChannel() {
 	pinnedNoteIds.value = result.pinnedNoteIds;
 	color.value = result.color;
 	allowRenoteToExternal.value = result.allowRenoteToExternal;
+	callEnabled.value = result.callEnabled;
+	callFollowersOnly.value = result.callFollowersOnly;
 
 	channel.value = result;
 }
@@ -155,6 +169,8 @@ function save() {
 		color: color.value,
 		isSensitive: isSensitive.value,
 		allowRenoteToExternal: allowRenoteToExternal.value,
+		callEnabled: callEnabled.value,
+		callFollowersOnly: callFollowersOnly.value,
 	} satisfies Misskey.entities.ChannelsCreateRequest;
 
 	if (props.channelId != null) {

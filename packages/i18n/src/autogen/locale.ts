@@ -885,6 +885,14 @@ export interface Locale extends ILocale {
      */
     "channelCallFull": string;
     /**
+     * このチャンネルでは通話を利用できません。
+     */
+    "channelCallNotAvailable": string;
+    /**
+     * {name} で通話中
+     */
+    "channelCallOngoingIn": ParameterizedString<"name">;
+    /**
      * サーバー
      */
     "instances": string;
@@ -9025,6 +9033,46 @@ export interface Locale extends ILocale {
          * チャンネル外へのリノートと引用リノートを許可する
          */
         "allowRenoteToExternal": string;
+        /**
+         * チャンネル内通話を利用する
+         */
+        "callEnabled": string;
+        /**
+         * 通話に参加できるのはフォロー中のユーザーのみにする
+         */
+        "callFollowersOnly": string;
+        /**
+         * オフにすると、チャンネルを見られるすべてのユーザーが通話に参加できます。
+         */
+        "callFollowersOnlyDescription": string;
+        /**
+         * サーバーの設定により、このチャンネルでは通話を利用できません。
+         */
+        "callDisabledByServer": string;
+        /**
+         * チャンネル内通話
+         */
+        "adminCallTitle": string;
+        /**
+         * チャンネル内通話を全チャンネルで許可する
+         */
+        "adminCallEnabled": string;
+        /**
+         * オフにすると、下の「通話を許可するチャンネル」に指定したチャンネル以外では通話を利用できません。
+         */
+        "adminCallEnabledDescription": string;
+        /**
+         * 通話を許可するチャンネル（ID を1行に1つ）
+         */
+        "adminCallAllowedChannels": string;
+        /**
+         * 通話を不許可にするチャンネル（ID を1行に1つ）
+         */
+        "adminCallDeniedChannels": string;
+        /**
+         * ここで指定したチャンネルは、上の全体の設定より優先されます。
+         */
+        "adminCallChannelsDescription": string;
     };
     "_menuDisplay": {
         /**
@@ -11136,6 +11184,14 @@ export interface Locale extends ILocale {
          */
         "achievementEarned": string;
         /**
+         * 通話が開始されました
+         */
+        "channelCall": string;
+        /**
+         * フォロー中のチャンネルで通話が始まりました
+         */
+        "channelCallJoinable": string;
+        /**
          * 通知テスト
          */
         "testNotification": string;
@@ -11252,6 +11308,10 @@ export interface Locale extends ILocale {
              * 実績の獲得
              */
             "achievementEarned": string;
+            /**
+             * チャンネルでの通話の開始
+             */
+            "channelCall": string;
             /**
              * エクスポートが完了した
              */

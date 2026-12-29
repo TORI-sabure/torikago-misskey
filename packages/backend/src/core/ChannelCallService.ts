@@ -6,8 +6,25 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type Redis from 'ioredis';
 import { DI } from '@/di-symbols.js';
-import type { ChannelFollowingsRepository } from '@/models/_.js';
+import type { ChannelFollowingsRepository, ChannelsRepository } from '@/models/_.js';
+import type { MiMeta } from '@/models/Meta.js';
+import type { MiChannel } from '@/models/Channel.js';
+import { MetaService } from '@/core/MetaService.js';
 import { bindThis } from '@/decorators.js';
+
+/**
+ * チャンネル内通話が利用できるか。
+ * サーバーの設定 (全体の許可/不許可と、対象チャンネルの許可/不許可) と、チャンネル管理者の設定の AND で判定する。
+ * チャンネル管理者の設定はサーバーの設定を上書きできない。
+ */
+export function isChannelCallAvailable(meta: Pick<MiMeta, 'channelCallEnabled' | 'channelCallAllowedChannelIds' | 'channelCallDeniedChannelIds'>, channel: Pick<MiChannel, 'id' | 'callEnabled'>): boolean {
+	const serverAllowed = meta.channelCallDeniedChannelIds.includes(channel.id)
+		? false
+		: meta.channelCallAllowedChannelIds.includes(channel.id)
+			? true
+			: meta.channelCallEnabled;
+	return serverAllowed && channel.callEnabled;
+}
 
 // 参加者の最終ハートビートからこの時間が過ぎたら、退出したものとみなす
 const STALE_MS = 60 * 1000;
@@ -28,6 +45,9 @@ export class ChannelCallService {
 
 		@Inject(DI.channelFollowingsRepository)
 		private channelFollowingsRepository: ChannelFollowingsRepository,
+		@Inject(DI.channelsRepository)
+		private channelsRepository: ChannelsRepository,
+		private metaService: MetaService,
 	) {
 	}
 
@@ -36,9 +56,28 @@ export class ChannelCallService {
 		return `channelCall:${channelId}`;
 	}
 
-	/** チャンネルのメンバー (フォロー中) かどうか */
+	/** 通話に参加できるか (設定により、フォロー中のユーザーのみ、またはチャンネルを見られる全ユーザー) */
+	@bindThis
+	public async isCallAvailable(channelId: string): Promise<boolean> {
+		const channel = await this.channelsRepository.findOne({
+			where: { id: channelId },
+			select: { id: true, callEnabled: true },
+		});
+		if (channel == null) return false;
+		return isChannelCallAvailable(await this.metaService.fetch(), channel);
+	}
+
 	@bindThis
 	public async isMember(channelId: string, userId: string): Promise<boolean> {
+		if (!await this.isCallAvailable(channelId)) return false;
+
+		const channel = await this.channelsRepository.findOne({
+			where: { id: channelId },
+			select: { id: true, callFollowersOnly: true },
+		});
+		if (channel == null) return false;
+		if (!channel.callFollowersOnly) return true;
+
 		return await this.channelFollowingsRepository.exists({
 			where: { followerId: userId, followeeId: channelId },
 		});
@@ -46,7 +85,7 @@ export class ChannelCallService {
 
 	/** 通話に参加する (既に参加中ならハートビートの更新のみ)。参加後の、自分以外の参加者を返す */
 	@bindThis
-	public async join(channelId: string, userId: string): Promise<{ ok: true; others: string[] } | { ok: false }> {
+	public async join(channelId: string, userId: string): Promise<{ ok: true; others: string[]; started: boolean } | { ok: false }> {
 		const key = this.key(channelId);
 		const active = await this.listActive(channelId);
 		if (!active.includes(userId) && active.length >= CHANNEL_CALL_MAX_PARTICIPANTS) {
@@ -54,7 +93,8 @@ export class ChannelCallService {
 		}
 		await this.redisClient.hset(key, userId, String(Date.now()));
 		await this.redisClient.expire(key, KEY_TTL_SEC);
-		return { ok: true, others: active.filter(id => id !== userId) };
+		// 誰も参加していない状態からの参加のみ通話の開始とみなす (ハートビートでは開始扱いにしない)
+		return { ok: true, others: active.filter(id => id !== userId), started: active.length === 0 };
 	}
 
 	/** 通話から退出する */

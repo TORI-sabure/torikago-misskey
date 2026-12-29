@@ -176,6 +176,24 @@ export const meta = {
 					type: 'string',
 				},
 			},
+			channelCallEnabled: {
+				type: 'boolean',
+				optional: false, nullable: false,
+			},
+			channelCallAllowedChannelIds: {
+				type: 'array',
+				optional: false, nullable: false,
+				items: {
+					type: 'string',
+				},
+			},
+			channelCallDeniedChannelIds: {
+				type: 'array',
+				optional: false, nullable: false,
+				items: {
+					type: 'string',
+				},
+			},
 			prohibitedWords: {
 				type: 'array',
 				optional: false, nullable: false,
@@ -743,6 +761,9 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				silencedHosts: instance.silencedHosts,
 				mediaSilencedHosts: instance.mediaSilencedHosts,
 				sensitiveWords: instance.sensitiveWords,
+				channelCallEnabled: instance.channelCallEnabled,
+				channelCallAllowedChannelIds: instance.channelCallAllowedChannelIds,
+				channelCallDeniedChannelIds: instance.channelCallDeniedChannelIds,
 				prohibitedWords: instance.prohibitedWords,
 				prohibitedWordsForNameOfUser: instance.prohibitedWordsForNameOfUser,
 				preservedUsernames: instance.preservedUsernames,

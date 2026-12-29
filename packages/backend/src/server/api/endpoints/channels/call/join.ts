@@ -6,10 +6,12 @@
 import { Inject, Injectable } from '@nestjs/common';
 import ms from 'ms';
 import { Endpoint } from '@/server/api/endpoint-base.js';
-import type { ChannelsRepository } from '@/models/_.js';
+import { In, IsNull } from 'typeorm';
+import type { ChannelFollowingsRepository, ChannelsRepository, UsersRepository } from '@/models/_.js';
 import { DI } from '@/di-symbols.js';
 import { ChannelCallService } from '@/core/ChannelCallService.js';
 import { ApiError } from '@/server/api/error.js';
+import { NotificationService } from '@/core/NotificationService.js';
 
 export const meta = {
 	tags: ['channels'],
@@ -49,6 +51,12 @@ export const meta = {
 			id: 'e3b9f4b3-8a5d-4f4c-8d6b-5e0a1c7f9d43',
 		},
 
+		callNotAvailable: {
+			message: 'Calls are not available in this channel.',
+			code: 'CALL_NOT_AVAILABLE',
+			id: 'a7d1c2e4-3b5f-4e8a-9c1d-2f6e0b9a7c53',
+		},
+
 		callFull: {
 			message: 'The call is full.',
 			code: 'CALL_FULL',
@@ -72,11 +80,19 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		private channelsRepository: ChannelsRepository,
 
 		private channelCallService: ChannelCallService,
+		@Inject(DI.channelFollowingsRepository)
+		private channelFollowingsRepository: ChannelFollowingsRepository,
+		@Inject(DI.usersRepository)
+		private usersRepository: UsersRepository,
+		private notificationService: NotificationService,
 	) {
 		super(meta, paramDef, async (ps, me) => {
 			const channel = await this.channelsRepository.findOneBy({ id: ps.channelId });
 			if (channel == null) {
 				throw new ApiError(meta.errors.noSuchChannel);
+			}
+			if (!await this.channelCallService.isCallAvailable(channel.id)) {
+				throw new ApiError(meta.errors.callNotAvailable);
 			}
 			if (!await this.channelCallService.isMember(channel.id, me.id)) {
 				throw new ApiError(meta.errors.notAMember);
@@ -86,6 +102,24 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			if (!result.ok) {
 				throw new ApiError(meta.errors.callFull);
 			}
+			if (result.started) {
+				// 通話の開始を、フォロー中のローカルユーザーに通知する
+				const followings = await this.channelFollowingsRepository.find({
+					where: { followeeId: channel.id },
+					select: { followerId: true },
+				});
+				const followerIds = followings.map(f => f.followerId).filter(id => id !== me.id);
+				if (followerIds.length > 0) {
+					const localUsers = await this.usersRepository.find({
+						where: { id: In(followerIds), host: IsNull() },
+						select: { id: true },
+					});
+					for (const user of localUsers) {
+						this.notificationService.createNotification(user.id, 'channelCall', { channelId: channel.id }, me.id);
+					}
+				}
+			}
+
 			return { others: result.others };
 		});
 	}

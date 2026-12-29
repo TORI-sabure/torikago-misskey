@@ -9,6 +9,7 @@ import { MiNote } from './Note.js';
 import { MiAccessToken } from './AccessToken.js';
 import { MiRole } from './Role.js';
 import { MiDriveFile } from './DriveFile.js';
+import { MiChannel } from './Channel.js';
 import { MiNoteDraft } from './NoteDraft.js';
 
 // misskey-js の notificationTypes と同期すべし
@@ -98,6 +99,12 @@ export type MiNotification = {
 	id: string;
 	createdAt: string;
 	achievement: string;
+} | {
+	type: 'channelCall';
+	id: string;
+	createdAt: string;
+	notifierId: MiUser['id'];
+	channelId: MiChannel['id'];
 } | {
 	type: 'exportCompleted';
 	id: string;

@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 <template>
 <PageWithHeader v-model:tab="tab" :actions="headerActions" :tabs="headerTabs" :swipable="true">
 	<div class="_spacer" style="--MI_SPACER-w: 700px;">
-		<!-- チャンネルのメンバー (フォロー中) だけが通話に参加できる -->
-		<MkChannelCall v-if="channel && $i && channel.isFollowing" :key="channel.id" :channel="channel" class="_panel" style="margin-bottom: var(--MI-margin);"/>
+		<!-- 通話が利用可能で、設定によりフォロー中のユーザーのみに限られている場合はフォロー中のユーザーだけが参加できる -->
+		<MkChannelCall v-if="channel && $i && channel.callAvailable && (channel.isFollowing || !channel.callFollowersOnly)" :key="channel.id" :channel="channel" class="_panel" style="margin-bottom: var(--MI-margin);"/>
 		<div v-if="channel && tab === 'overview'" class="_gaps">
 			<div class="_panel" :class="$style.bannerContainer">
 				<XChannelFollowButton :channel="channel" :full="true" :class="$style.subscribe"/>

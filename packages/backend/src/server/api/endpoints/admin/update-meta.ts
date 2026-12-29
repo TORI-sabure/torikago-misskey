@@ -42,6 +42,17 @@ export const paramDef = {
 				type: 'string',
 			},
 		},
+		channelCallEnabled: { type: 'boolean', nullable: true },
+		channelCallAllowedChannelIds: {
+			type: 'array', nullable: true, items: {
+				type: 'string',
+			},
+		},
+		channelCallDeniedChannelIds: {
+			type: 'array', nullable: true, items: {
+				type: 'string',
+			},
+		},
 		prohibitedWords: {
 			type: 'array', nullable: true, items: {
 				type: 'string',
@@ -281,6 +292,15 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 			if (Array.isArray(ps.sensitiveWords)) {
 				set.sensitiveWords = ps.sensitiveWords.filter(Boolean);
+			}
+			if (typeof ps.channelCallEnabled === 'boolean') {
+				set.channelCallEnabled = ps.channelCallEnabled;
+			}
+			if (Array.isArray(ps.channelCallAllowedChannelIds)) {
+				set.channelCallAllowedChannelIds = ps.channelCallAllowedChannelIds.filter(Boolean);
+			}
+			if (Array.isArray(ps.channelCallDeniedChannelIds)) {
+				set.channelCallDeniedChannelIds = ps.channelCallDeniedChannelIds.filter(Boolean);
 			}
 			if (Array.isArray(ps.prohibitedWords)) {
 				set.prohibitedWords = ps.prohibitedWords.filter(Boolean);

@@ -53,6 +53,8 @@ export const paramDef = {
 		color: { type: 'string', minLength: 1, maxLength: 16, pattern: '^#(?:[0-9a-fA-F]{3}){1,2}$' },
 		isSensitive: { type: 'boolean', nullable: true },
 		allowRenoteToExternal: { type: 'boolean', nullable: true },
+		callFollowersOnly: { type: 'boolean', nullable: true },
+		callEnabled: { type: 'boolean', nullable: true },
 	},
 	required: ['name'],
 } as const;
@@ -91,6 +93,8 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				isSensitive: ps.isSensitive ?? false,
 				...(ps.color !== undefined ? { color: ps.color } : {}),
 				allowRenoteToExternal: ps.allowRenoteToExternal ?? true,
+				callFollowersOnly: ps.callFollowersOnly ?? true,
+				callEnabled: ps.callEnabled ?? true,
 			} as MiChannel);
 
 			return await this.channelEntityService.pack(channel, me);
