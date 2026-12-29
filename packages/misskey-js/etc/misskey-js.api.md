@@ -686,6 +686,9 @@ export type Channels = {
                 channelId: string;
                 muted: boolean;
             }) => void;
+            channelCallEnded: (payload: {
+                channelId: string;
+            }) => void;
             channelCallSignal: (payload: {
                 channelId: string;
                 fromUserId: string;
@@ -991,6 +994,9 @@ type ChannelsBlacklistListResponse = operations['channels___blacklist___list']['
 
 // @public (undocumented)
 type ChannelsBlacklistRemoveRequest = operations['channels___blacklist___remove']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsCallEndRequest = operations['channels___call___end']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
 type ChannelsCallJoinRequest = operations['channels___call___join']['requestBody']['content']['application/json'];
@@ -1798,6 +1804,7 @@ declare namespace entities {
         ChannelsBlacklistListRequest,
         ChannelsBlacklistListResponse,
         ChannelsBlacklistRemoveRequest,
+        ChannelsCallEndRequest,
         ChannelsCallJoinRequest,
         ChannelsCallJoinResponse,
         ChannelsCallLeaveRequest,
@@ -3909,8 +3916,8 @@ type VerifyEmailRequest = operations['verify-email']['requestBody']['content']['
 // Warnings were encountered during analysis:
 //
 // src/streaming.ts:57:3 - (ae-forgotten-export) The symbol "ReconnectingWebSocket" needs to be exported by the entry point index.d.ts
-// src/streaming.types.ts:239:4 - (ae-forgotten-export) The symbol "ReversiUpdateKey" needs to be exported by the entry point index.d.ts
-// src/streaming.types.ts:254:4 - (ae-forgotten-export) The symbol "ReversiUpdateSettings" needs to be exported by the entry point index.d.ts
+// src/streaming.types.ts:240:4 - (ae-forgotten-export) The symbol "ReversiUpdateKey" needs to be exported by the entry point index.d.ts
+// src/streaming.types.ts:255:4 - (ae-forgotten-export) The symbol "ReversiUpdateSettings" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 
