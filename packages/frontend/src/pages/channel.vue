@@ -4,7 +4,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
-<PageWithHeader v-model:tab="tab" :actions="headerActions" :tabs="headerTabs" :swipable="true">
+<div v-if="privateNotAllowed" style="align-content: center; height: 100cqh;">
+	<MkResult type="notFound" :text="i18n.ts.notFoundDescription"/>
+</div>
+<PageWithHeader v-else v-model:tab="tab" :actions="headerActions" :tabs="headerTabs" :swipable="true">
 	<div class="_spacer" style="--MI_SPACER-w: 700px;">
 		<div v-if="channel && tab === 'overview'" class="_gaps">
 			<MkInfo v-if="channel.isPrivate && !channel.isFollowing">{{ invite ? i18n.ts._channel.inviteFollowToJoin : i18n.ts._channel.inviteRequired }}</MkInfo>
@@ -99,6 +102,7 @@ import MkInput from '@/components/MkInput.vue';
 import { prefer } from '@/preferences.js';
 import MkNote from '@/components/MkNote.vue';
 import MkInfo from '@/components/MkInfo.vue';
+import MkResult from '@/components/global/MkResult.vue';
 import MkFoldableSection from '@/components/MkFoldableSection.vue';
 import { isSupportShare } from '@/utility/navigator.js';
 import { copyToClipboard } from '@/utility/copy-to-clipboard.js';
@@ -126,6 +130,8 @@ watch(() => callSession.focusRequest.seq, () => {
 });
 
 const channel = ref<Misskey.entities.Channel | null>(null);
+// プライベートチャンネルを、フォローせず招待リンクなしで直接開いた場合は、通常のページを表示せず「見つかりません」を表示する
+const privateNotAllowed = ref(false);
 const favorited = ref(false);
 const searchQuery = ref('');
 const searchPaginator = shallowRef();
@@ -149,6 +155,13 @@ watch(() => props.channelId, async () => {
 	const _channel = await misskeyApi('channels/show', {
 		channelId: props.channelId,
 	});
+
+	if (_channel.isPrivate && !_channel.isFollowing && !props.invite) {
+		privateNotAllowed.value = true;
+		channel.value = null;
+		return;
+	}
+	privateNotAllowed.value = false;
 
 	favorited.value = _channel.isFavorited ?? false;
 	// プライベートチャンネルは、フォロー (参加) するまで概要タブのみ表示する
@@ -394,7 +407,7 @@ const headerTabs = computed(() => hiddenPrivate.value ? [{
 }]);
 
 definePage(() => ({
-	title: channel.value ? channel.value.name : i18n.ts.channel,
+	title: privateNotAllowed.value ? i18n.ts.notFound : channel.value ? channel.value.name : i18n.ts.channel,
 	icon: 'ti ti-device-tv',
 }));
 </script>
