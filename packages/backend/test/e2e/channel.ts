@@ -55,11 +55,19 @@ describe('Channel', () => {
 			channel = res.body;
 		});
 
+		test('作成者はチャンネル作成時に自動でフォローされている', async () => {
+			const res = await api('channels/show', { channelId: channel.id }, alice);
+			assert.strictEqual(res.status, 200);
+			assert.strictEqual(res.body.isFollowing, true);
+		});
+
 		test('フォローしているチャンネルを再度フォローするとALREADY_FOLLOWINGエラーになる', async () => {
-			const res1 = await api('channels/follow', { channelId: channel.id }, alice);
+			const carol = await signup({ username: 'carol-follow' });
+
+			const res1 = await api('channels/follow', { channelId: channel.id }, carol);
 			assert.strictEqual(res1.status, 204);
 
-			const res2 = await api('channels/follow', { channelId: channel.id }, alice);
+			const res2 = await api('channels/follow', { channelId: channel.id }, carol);
 			assert.strictEqual(res2.status, 400);
 			assert.strictEqual(castAsError(res2.body as any).error.code, 'ALREADY_FOLLOWING');
 		});
