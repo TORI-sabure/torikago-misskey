@@ -126,7 +126,7 @@ export class ChannelEntityService {
 			usersCount: channel.usersCount,
 			notesCount: channel.notesCount,
 			isSensitive: channel.isSensitive,
-			allowRenoteToExternal: channel.allowRenoteToExternal,
+			allowRenoteToExternal: channel.allowRenoteToExternal && !channel.isPrivate,
 			callFollowersOnly: channel.callFollowersOnly,
 			callEnabled: channel.callEnabled,
 			isPrivate: channel.isPrivate,

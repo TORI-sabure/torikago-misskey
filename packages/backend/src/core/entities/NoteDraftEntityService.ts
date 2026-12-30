@@ -126,7 +126,7 @@ export class NoteDraftEntityService implements OnModuleInit {
 				name: channel.name,
 				color: channel.color,
 				isSensitive: channel.isSensitive,
-				allowRenoteToExternal: channel.allowRenoteToExternal,
+				allowRenoteToExternal: channel.allowRenoteToExternal && !channel.isPrivate,
 				userId: channel.userId,
 			} : undefined,
 			poll: noteDraft.hasPoll ? {

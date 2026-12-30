@@ -23,8 +23,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<template #label>{{ i18n.ts.sensitive }}</template>
 			</MkSwitch>
 
-			<MkSwitch v-model="allowRenoteToExternal">
+			<MkSwitch v-model="allowRenoteToExternal" :disabled="isPrivate">
 				<template #label>{{ i18n.ts._channel.allowRenoteToExternal }}</template>
+				<template v-if="isPrivate" #caption>{{ i18n.ts._channel.allowRenoteToExternalPrivateNote }}</template>
 			</MkSwitch>
 
 			<MkSwitch v-model="isPrivate">
@@ -155,6 +156,10 @@ const allowRenoteToExternal = ref(true);
 const callEnabled = ref(true);
 const callFollowersOnly = ref(true);
 const isPrivate = ref(false);
+// 非公開チャンネルでは、チャンネル外へのリノートを禁止する
+watch(isPrivate, (value) => {
+	if (value) allowRenoteToExternal.value = false;
+});
 
 // 招待リンクの有効期限 (分)。never は無期限
 const inviteExpiry = ref('7200');

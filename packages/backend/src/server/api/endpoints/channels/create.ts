@@ -93,7 +93,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				bannerId: banner ? banner.id : null,
 				isSensitive: ps.isSensitive ?? false,
 				...(ps.color !== undefined ? { color: ps.color } : {}),
-				allowRenoteToExternal: ps.allowRenoteToExternal ?? true,
+				allowRenoteToExternal: ps.isPrivate ? false : (ps.allowRenoteToExternal ?? true),
 				callFollowersOnly: ps.callFollowersOnly ?? true,
 				callEnabled: ps.callEnabled ?? true,
 				isPrivate: ps.isPrivate ?? false,

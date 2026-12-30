@@ -126,6 +126,8 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				...(typeof ps.callFollowersOnly === 'boolean' ? { callFollowersOnly: ps.callFollowersOnly } : {}),
 				...(typeof ps.callEnabled === 'boolean' ? { callEnabled: ps.callEnabled } : {}),
 				...(typeof ps.isPrivate === 'boolean' ? { isPrivate: ps.isPrivate } : {}),
+				// 非公開チャンネルでは、チャンネル外へのリノートを禁止する
+				...(ps.isPrivate === true ? { allowRenoteToExternal: false } : {}),
 			});
 
 			return await this.channelEntityService.pack(channel.id, me);

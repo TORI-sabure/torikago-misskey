@@ -9034,6 +9034,10 @@ export interface Locale extends ILocale {
          */
         "allowRenoteToExternal": string;
         /**
+         * プライベートチャンネルでは、チャンネル外へのリノートと引用リノートは禁止されます
+         */
+        "allowRenoteToExternalPrivateNote": string;
+        /**
          * チャンネル内通話を利用する
          */
         "callEnabled": string;

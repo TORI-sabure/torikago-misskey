@@ -2365,6 +2365,7 @@ _channel:
   nameAndDescription: "名前と説明"
   nameOnly: "名前のみ"
   allowRenoteToExternal: "チャンネル外へのリノートと引用リノートを許可する"
+  allowRenoteToExternalPrivateNote: "プライベートチャンネルでは、チャンネル外へのリノートと引用リノートは禁止されます"
   callEnabled: "チャンネル内通話を利用する"
   callFollowersOnly: "通話に参加できるユーザーはチャンネルをフォロー中のユーザーのみにする"
   callFollowersOnlyDescription: "オフにすると、チャンネルを見られるすべてのユーザーが通話に参加できます。"
