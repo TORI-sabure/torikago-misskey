@@ -6,6 +6,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { NotesRepository } from '@/models/_.js';
 import { Endpoint } from '@/server/api/endpoint-base.js';
+import { ChannelAccessService } from '@/core/ChannelAccessService.js';
 import { QueryService } from '@/core/QueryService.js';
 import { NoteEntityService } from '@/core/entities/NoteEntityService.js';
 import { DI } from '@/di-symbols.js';
@@ -42,6 +43,7 @@ export const paramDef = {
 @Injectable()
 export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-disable-line import/no-default-export
 	constructor(
+		private channelAccessService: ChannelAccessService,
 		@Inject(DI.notesRepository)
 		private notesRepository: NotesRepository,
 
@@ -62,7 +64,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 			const timeline = await query.limit(ps.limit).getMany();
 
-			return await this.noteEntityService.packMany(timeline, me);
+			return await this.noteEntityService.packMany(await this.channelAccessService.filterHiddenNotes(timeline, me), me);
 		});
 	}
 }

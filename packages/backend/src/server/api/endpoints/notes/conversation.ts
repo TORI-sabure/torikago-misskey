@@ -7,6 +7,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { MiNote } from '@/models/Note.js';
 import type { MiMeta, NotesRepository } from '@/models/_.js';
 import { Endpoint } from '@/server/api/endpoint-base.js';
+import { ChannelAccessService } from '@/core/ChannelAccessService.js';
 import { NoteEntityService } from '@/core/entities/NoteEntityService.js';
 import { DI } from '@/di-symbols.js';
 import { GetterService } from '@/server/api/GetterService.js';
@@ -49,6 +50,7 @@ export const paramDef = {
 @Injectable()
 export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-disable-line import/no-default-export
 	constructor(
+		private channelAccessService: ChannelAccessService,
 		@Inject(DI.notesRepository)
 		private notesRepository: NotesRepository,
 
@@ -91,7 +93,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				await get(note.replyId);
 			}
 
-			return await this.noteEntityService.packMany(conversation, me);
+			return await this.noteEntityService.packMany(await this.channelAccessService.filterHiddenNotes(conversation, me), me);
 		});
 	}
 }

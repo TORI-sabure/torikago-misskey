@@ -76,6 +76,7 @@ import { FeaturedService } from './FeaturedService.js';
 import { FanoutTimelineService } from './FanoutTimelineService.js';
 import { ChannelFollowingService } from './ChannelFollowingService.js';
 import { ChannelCallService } from './ChannelCallService.js';
+import { ChannelAccessService } from './ChannelAccessService.js';
 import { ChatService } from './ChatService.js';
 import { RegistryApiService } from './RegistryApiService.js';
 import { ReversiService } from './ReversiService.js';
@@ -382,6 +383,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		FanoutTimelineEndpointService,
 		ChannelFollowingService,
 		ChannelCallService,
+		ChannelAccessService,
 		ChannelMutingService,
 		ChatService,
 		RegistryApiService,
@@ -686,6 +688,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		FanoutTimelineEndpointService,
 		ChannelFollowingService,
 		ChannelCallService,
+		ChannelAccessService,
 		ChannelMutingService,
 		ChatService,
 		RegistryApiService,

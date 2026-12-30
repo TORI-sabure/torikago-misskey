@@ -9,6 +9,7 @@ import type { ChannelsRepository } from '@/models/_.js';
 import { ChannelEntityService } from '@/core/entities/ChannelEntityService.js';
 import { DI } from '@/di-symbols.js';
 import { ApiError } from '../../error.js';
+import { ChannelAccessService } from '@/core/ChannelAccessService.js';
 
 export const meta = {
 	tags: ['channels'],
@@ -40,6 +41,8 @@ export const paramDef = {
 	type: 'object',
 	properties: {
 		channelId: { type: 'string', format: 'misskey:id' },
+		// 非公開チャンネルを、招待リンクから開いたときの招待コード
+		invitationCode: { type: 'string', nullable: true, minLength: 1, maxLength: 64 },
 	},
 	required: ['channelId'],
 } as const;
@@ -51,6 +54,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		private channelsRepository: ChannelsRepository,
 
 		private channelEntityService: ChannelEntityService,
+		private channelAccessService: ChannelAccessService,
 	) {
 		super(meta, paramDef, async (ps, me) => {
 			const channel = await this.channelsRepository.findOneBy({
@@ -64,6 +68,13 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				throw new ApiError(meta.errors.blacklisted);
 			}
 
+			if (me && channel.blacklistedUserIds.includes(me.id)) {
+				throw new ApiError(meta.errors.blacklisted);
+			}
+			// 非公開チャンネルは、メンバー・管理者・有効な招待コードの持ち主以外には存在しないものとして扱う
+			if (!await this.channelAccessService.canViewChannel(channel, me, ps.invitationCode)) {
+				throw new ApiError(meta.errors.noSuchChannel);
+			}
 			return await this.channelEntityService.pack(channel, me, true);
 		});
 	}

@@ -152,11 +152,13 @@ useInterval(() => {
 });
 
 watch(() => props.channelId, async () => {
+	// 非公開チャンネルは、招待コードが無いと閲覧できない (該当なしとして返される)
 	const _channel = await misskeyApi('channels/show', {
 		channelId: props.channelId,
-	});
+		invitationCode: props.invite ?? null,
+	}).catch(() => null);
 
-	if (_channel.isPrivate && !_channel.isFollowing && !props.invite) {
+	if (_channel == null) {
 		privateNotAllowed.value = true;
 		channel.value = null;
 		return;

@@ -6,6 +6,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { NotesRepository } from '@/models/_.js';
 import { Endpoint } from '@/server/api/endpoint-base.js';
+import { ChannelAccessService } from '@/core/ChannelAccessService.js';
 import { NoteEntityService } from '@/core/entities/NoteEntityService.js';
 import { DI } from '@/di-symbols.js';
 import { FeaturedService } from '@/core/FeaturedService.js';
@@ -47,6 +48,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 	private globalNotesRankingCacheLastFetchedAt = 0;
 
 	constructor(
+		private channelAccessService: ChannelAccessService,
 		@Inject(DI.notesRepository)
 		private notesRepository: NotesRepository,
 
@@ -107,7 +109,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 			notes.sort((a, b) => a.id > b.id ? -1 : 1);
 
-			return await this.noteEntityService.packMany(notes.slice(0, ps.limit), me);
+			return await this.noteEntityService.packMany((await this.channelAccessService.filterHiddenNotes(notes, me)).slice(0, ps.limit), me);
 		});
 	}
 }

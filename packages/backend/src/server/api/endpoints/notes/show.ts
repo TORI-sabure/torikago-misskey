@@ -5,6 +5,7 @@
 
 import { Inject, Injectable } from '@nestjs/common';
 import { Endpoint } from '@/server/api/endpoint-base.js';
+import { ChannelAccessService } from '@/core/ChannelAccessService.js';
 import { NoteEntityService } from '@/core/entities/NoteEntityService.js';
 import { GetterService } from '@/server/api/GetterService.js';
 import { DI } from '@/di-symbols.js';
@@ -54,6 +55,7 @@ export const paramDef = {
 @Injectable()
 export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-disable-line import/no-default-export
 	constructor(
+		private channelAccessService: ChannelAccessService,
 		@Inject(DI.meta)
 		private serverSettings: MiMeta,
 
@@ -76,6 +78,11 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 			if (this.serverSettings.ugcVisibilityForVisitor === 'local' && note.userHost != null && me == null) {
 				throw new ApiError(meta.errors.contentRestrictedByServer);
+			}
+
+			// 閲覧できない非公開チャンネルの投稿は、存在しないものとして扱う
+			if ((await this.channelAccessService.filterHiddenNotes([note], me)).length === 0) {
+				throw new ApiError(meta.errors.noSuchNote);
 			}
 
 			return await this.noteEntityService.pack(note, me, {
