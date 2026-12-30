@@ -23,6 +23,7 @@ import { MiBubbleGameRecord } from '@/models/BubbleGameRecord.js';
 import { MiChannel } from '@/models/Channel.js';
 import { MiChannelFavorite } from '@/models/ChannelFavorite.js';
 import { MiChannelFollowing } from '@/models/ChannelFollowing.js';
+import { MiChannelInvitation } from '@/models/ChannelInvitation.js';
 import { MiChannelMuting } from "@/models/ChannelMuting.js";
 import { MiChatApproval } from '@/models/ChatApproval.js';
 import { MiChatMessage } from '@/models/ChatMessage.js';
@@ -133,6 +134,7 @@ export {
 	MiAuthSession,
 	MiBlocking,
 	MiChannelFollowing,
+	MiChannelInvitation,
 	MiChannelFavorite,
 	MiChannelMuting,
 	MiClip,
@@ -213,6 +215,7 @@ export type AvatarDecorationsRepository = Repository<MiAvatarDecoration> & MiRep
 export type AuthSessionsRepository = Repository<MiAuthSession> & MiRepository<MiAuthSession>;
 export type BlockingsRepository = Repository<MiBlocking> & MiRepository<MiBlocking>;
 export type ChannelFollowingsRepository = Repository<MiChannelFollowing> & MiRepository<MiChannelFollowing>;
+export type ChannelInvitationsRepository = Repository<MiChannelInvitation> & MiRepository<MiChannelInvitation>;
 export type ChannelFavoritesRepository = Repository<MiChannelFavorite> & MiRepository<MiChannelFavorite>;
 export type ChannelMutingRepository = Repository<MiChannelMuting> & MiRepository<MiChannelMuting>;
 export type ClipsRepository = Repository<MiClip> & MiRepository<MiClip>;

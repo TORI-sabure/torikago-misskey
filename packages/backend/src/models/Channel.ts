@@ -116,4 +116,10 @@ export class MiChannel {
 		length: 1024, array: true, default: '{}',
 	})
 	public blacklistedUserIds: string[];
+
+	/** プライベートチャンネルか (招待リンクからのみ参加でき、検索・トレンドに表示されない) */
+	@Column('boolean', {
+		default: false,
+	})
+	public isPrivate: boolean;
 }

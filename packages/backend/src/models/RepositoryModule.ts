@@ -21,6 +21,7 @@ import {
 	MiChannel,
 	MiChannelFavorite,
 	MiChannelFollowing,
+	MiChannelInvitation,
 	MiChannelMuting,
 	MiClip,
 	MiClipFavorite,
@@ -424,6 +425,12 @@ const $channelFollowingsRepository: Provider = {
 	inject: [DI.db],
 };
 
+const $channelInvitationsRepository: Provider = {
+	provide: DI.channelInvitationsRepository,
+	useFactory: (db: DataSource) => db.getRepository(MiChannelInvitation).extend(miRepository as MiRepository<MiChannelInvitation>),
+	inject: [DI.db],
+};
+
 const $channelFavoritesRepository: Provider = {
 	provide: DI.channelFavoritesRepository,
 	useFactory: (db: DataSource) => db.getRepository(MiChannelFavorite).extend(miRepository as MiRepository<MiChannelFavorite>),
@@ -603,6 +610,7 @@ const $reversiGamesRepository: Provider = {
 		$relaysRepository,
 		$channelsRepository,
 		$channelFollowingsRepository,
+	$channelInvitationsRepository,
 		$channelFavoritesRepository,
 		$channelMutingRepository,
 		$registryItemsRepository,
@@ -681,6 +689,7 @@ const $reversiGamesRepository: Provider = {
 		$relaysRepository,
 		$channelsRepository,
 		$channelFollowingsRepository,
+	$channelInvitationsRepository,
 		$channelFavoritesRepository,
 		$channelMutingRepository,
 		$registryItemsRepository,

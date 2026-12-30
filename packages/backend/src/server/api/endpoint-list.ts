@@ -150,6 +150,9 @@ export * as 'channels/blacklist/remove' from './endpoints/channels/blacklist/rem
 export * as 'channels/create' from './endpoints/channels/create.js';
 export * as 'channels/favorite' from './endpoints/channels/favorite.js';
 export * as 'channels/featured' from './endpoints/channels/featured.js';
+export * as 'channels/invitations/create' from './endpoints/channels/invitations/create.js';
+export * as 'channels/invitations/list' from './endpoints/channels/invitations/list.js';
+export * as 'channels/invitations/delete' from './endpoints/channels/invitations/delete.js';
 export * as 'channels/follow' from './endpoints/channels/follow.js';
 export * as 'channels/followed' from './endpoints/channels/followed.js';
 export * as 'channels/my-favorites' from './endpoints/channels/my-favorites.js';

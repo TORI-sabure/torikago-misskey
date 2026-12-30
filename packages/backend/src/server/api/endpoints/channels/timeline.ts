@@ -5,7 +5,7 @@
 
 import { Inject, Injectable } from '@nestjs/common';
 import { Endpoint } from '@/server/api/endpoint-base.js';
-import type { ChannelsRepository, MiMeta, NotesRepository } from '@/models/_.js';
+import type { ChannelsRepository, MiMeta, NotesRepository, ChannelFollowingsRepository } from '@/models/_.js';
 import { QueryService } from '@/core/QueryService.js';
 import { NoteEntityService } from '@/core/entities/NoteEntityService.js';
 import ActiveUsersChart from '@/core/chart/charts/active-users.js';
@@ -33,6 +33,12 @@ export const meta = {
 	},
 
 	errors: {
+		privateChannel: {
+			message: 'You must join this private channel to view it.',
+			code: 'PRIVATE_CHANNEL',
+			id: 'd6a1f0c3-8e2b-4a7d-b5c9-3f1e0a2d7b48',
+		},
+
 		blacklisted: {
 			message: 'You are blacklisted from this channel.',
 			code: 'BLACKLISTED',
@@ -73,6 +79,9 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		@Inject(DI.channelsRepository)
 		private channelsRepository: ChannelsRepository,
 
+		@Inject(DI.channelFollowingsRepository)
+		private channelFollowingsRepository: ChannelFollowingsRepository,
+
 		private idService: IdService,
 		private noteEntityService: NoteEntityService,
 		private queryService: QueryService,
@@ -93,6 +102,9 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			}
 			if (me && channel.blacklistedUserIds.includes(me.id)) {
 				throw new ApiError(meta.errors.blacklisted);
+			}
+			if (channel.isPrivate && (me == null || !await this.channelFollowingsRepository.exists({ where: { followerId: me.id, followeeId: channel.id } }))) {
+				throw new ApiError(meta.errors.privateChannel);
 			}
 
 			if (me) this.activeUsersChart.read(me);

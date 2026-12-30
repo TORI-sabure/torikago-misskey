@@ -7,8 +7,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 <PageWithHeader v-model:tab="tab" :actions="headerActions" :tabs="headerTabs" :swipable="true">
 	<div class="_spacer" style="--MI_SPACER-w: 700px;">
 		<div v-if="channel && tab === 'overview'" class="_gaps">
+			<MkInfo v-if="channel.isPrivate && !channel.isFollowing">{{ invite ? i18n.ts._channel.inviteFollowToJoin : i18n.ts._channel.inviteRequired }}</MkInfo>
+			<MkInfo v-else-if="channel.isPrivate && channel.isFollowing">{{ i18n.ts._channel.inviteLeaveNote }}</MkInfo>
 			<div class="_panel" :class="$style.bannerContainer">
-				<XChannelFollowButton :channel="channel" :full="true" :class="$style.subscribe"/>
+				<XChannelFollowButton v-if="!channel.isPrivate || channel.isFollowing || invite" :channel="channel" :invitationCode="invite" :full="true" :class="$style.subscribe" @followed="onFollowChanged(true)" @unfollowed="onFollowChanged(false)"/>
 				<MkButton v-if="favorited" v-tooltip="i18n.ts.unfavorite" asLike class="button" rounded primary :class="$style.favorite" @click="unfavorite()"><i class="ti ti-star"></i></MkButton>
 				<MkButton v-else v-tooltip="i18n.ts.favorite" asLike class="button" rounded :class="$style.favorite" @click="favorite()"><i class="ti ti-star"></i></MkButton>
 				<div :style="{ backgroundImage: channel.bannerUrl ? `url(${channel.bannerUrl})` : undefined }" :class="$style.banner">
@@ -25,7 +27,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				</div>
 			</div>
 
-			<MkFoldableSection>
+			<MkFoldableSection v-if="!channel.isPrivate || channel.isFollowing">
 				<template #header><i class="ti ti-pin ti-fw" style="margin-right: 0.5em;"></i>{{ i18n.ts.pinnedNotes }}</template>
 				<div v-if="channel.pinnedNotes && channel.pinnedNotes.length > 0" class="_gaps">
 					<MkNote v-for="note in channel.pinnedNotes" :key="note.id" class="_panel" :note="note"/>
@@ -109,6 +111,8 @@ const router = useRouter();
 
 const props = defineProps<{
 	channelId: string;
+	// 招待リンクから開かれた場合の招待コード (?invite=)
+	invite?: string;
 }>();
 
 const tab = ref('overview');
@@ -147,7 +151,11 @@ watch(() => props.channelId, async () => {
 	});
 
 	favorited.value = _channel.isFavorited ?? false;
-	if (favorited.value || _channel.isFollowing) {
+	// プライベートチャンネルは、フォロー (参加) するまで概要タブのみ表示する
+	const hiddenPrivate = _channel.isPrivate && !_channel.isFollowing;
+	if (hiddenPrivate) {
+		tab.value = 'overview';
+	} else if (favorited.value || _channel.isFollowing) {
 		tab.value = 'timeline';
 	}
 	// 通話バーから開かれた場合は、通話タブを開く (要求は一度だけ使う)
@@ -169,6 +177,17 @@ watch(() => props.channelId, async () => {
 
 	channel.value = _channel;
 }, { immediate: true });
+
+// フォローの状態が変わったとき、チャンネル情報を更新する。参加したら通常のチャンネルページ (タイムライン) に切り替える
+function onFollowChanged(following: boolean) {
+	if (channel.value == null) return;
+	channel.value = { ...channel.value, isFollowing: following };
+	if (following) {
+		tab.value = 'timeline';
+	} else if (channel.value.isPrivate) {
+		tab.value = 'overview';
+	}
+}
 
 function edit() {
 	router.push('/channels/:channelId/edit', {
@@ -345,7 +364,14 @@ const headerActions = computed(() => {
 
 const callTabAvailable = computed(() => channel.value != null && $i != null && channel.value.callAvailable && (channel.value.isFollowing || !channel.value.callFollowersOnly));
 
-const headerTabs = computed(() => [{
+// プライベートチャンネルで未フォローの場合は概要タブのみ
+const hiddenPrivate = computed(() => channel.value != null && channel.value.isPrivate && !channel.value.isFollowing);
+
+const headerTabs = computed(() => hiddenPrivate.value ? [{
+	key: 'overview',
+	title: i18n.ts.overview,
+	icon: 'ti ti-info-circle',
+}] : [{
 	key: 'overview',
 	title: i18n.ts.overview,
 	icon: 'ti ti-info-circle',

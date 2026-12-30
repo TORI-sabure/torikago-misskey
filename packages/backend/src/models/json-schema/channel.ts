@@ -85,6 +85,10 @@ export const packedChannelSchema = {
 			type: 'boolean',
 			optional: false, nullable: false,
 		},
+		isPrivate: {
+			type: 'boolean',
+			optional: false, nullable: false,
+		},
 		callAvailable: {
 			type: 'boolean',
 			optional: false, nullable: false,

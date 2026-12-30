@@ -27,6 +27,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<template #label>{{ i18n.ts._channel.allowRenoteToExternal }}</template>
 			</MkSwitch>
 
+			<MkSwitch v-model="isPrivate">
+				<template #label>{{ i18n.ts._channel.isPrivate }}</template>
+				<template #caption>{{ i18n.ts._channel.isPrivateDescription }}</template>
+			</MkSwitch>
 			<MkSwitch v-model="callEnabled">
 				<template #label>{{ i18n.ts._channel.callEnabled }}</template>
 			</MkSwitch>
@@ -64,6 +68,25 @@ SPDX-License-Identifier: AGPL-3.0-only
 							</div>
 						</template>
 					</MkDraggable>
+				</div>
+			</MkFolder>
+
+			<MkFolder v-if="channelId">
+				<template #icon><i class="ti ti-link"></i></template>
+				<template #label>{{ i18n.ts._channel.inviteLinks }}</template>
+				<div class="_gaps">
+					<MkInfo v-if="!isPrivate">{{ i18n.ts._channel.inviteNotPrivate }}</MkInfo>
+					<MkSelect v-model="inviteExpiry" :items="inviteExpiryItems">
+						<template #label>{{ i18n.ts._channel.inviteExpiry }}</template>
+					</MkSelect>
+					<MkButton @click="createInvitation()"><i class="ti ti-plus"></i> {{ i18n.ts._channel.inviteCreate }}</MkButton>
+					<div v-for="invitation in invitations" :key="invitation.id" :class="$style.inviteItem">
+						<code :class="$style.inviteUrl">{{ inviteUrl(invitation.code) }}</code>
+						<span>{{ invitation.expiresAt ? new Date(invitation.expiresAt).toLocaleString() : i18n.ts._channel.expiryNever }}</span>
+						<MkButton @click="copyInvitation(invitation.code)"><i class="ti ti-copy"></i></MkButton>
+						<MkButton danger @click="deleteInvitation(invitation.id)"><i class="ti ti-trash"></i></MkButton>
+					</div>
+					<p v-if="invitations.length === 0" class="_nothing">{{ i18n.ts._channel.inviteEmpty }}</p>
 				</div>
 			</MkFolder>
 
@@ -107,6 +130,9 @@ import MkFolder from '@/components/MkFolder.vue';
 import MkSwitch from '@/components/MkSwitch.vue';
 import MkInfo from '@/components/MkInfo.vue';
 import MkTextarea from '@/components/MkTextarea.vue';
+import MkSelect from '@/components/MkSelect.vue';
+import { url } from '@@/js/config.js';
+import { copyToClipboard } from '@/utility/copy-to-clipboard.js';
 import MkDraggable from '@/components/MkDraggable.vue';
 import MkAvatar from '@/components/global/MkAvatar.vue';
 import MkUserName from '@/components/global/MkUserName.vue';
@@ -128,6 +154,19 @@ const isSensitive = ref(false);
 const allowRenoteToExternal = ref(true);
 const callEnabled = ref(true);
 const callFollowersOnly = ref(true);
+const isPrivate = ref(false);
+
+// 招待リンクの有効期限 (分)。never は無期限
+const inviteExpiry = ref('7200');
+const inviteExpiryItems = [
+	{ value: '10', label: i18n.ts._channel.expiry10m },
+	{ value: '60', label: i18n.ts._channel.expiry1h },
+	{ value: '1440', label: i18n.ts._channel.expiry1d },
+	{ value: '7200', label: i18n.ts._channel.expiry5d },
+	{ value: '43200', label: i18n.ts._channel.expiry30d },
+	{ value: 'never', label: i18n.ts._channel.expiryNever },
+];
+const invitations = ref<{ id: string; code: string; createdAt: string; expiresAt: string | null }[]>([]);
 const pinnedNoteIds = ref<Misskey.entities.Note['id'][]>([]);
 
 watch(() => bannerId.value, async () => {
@@ -157,6 +196,8 @@ async function fetchChannel() {
 	allowRenoteToExternal.value = result.allowRenoteToExternal;
 	callEnabled.value = result.callEnabled;
 	callFollowersOnly.value = result.callFollowersOnly;
+	isPrivate.value = result.isPrivate;
+	loadInvitations();
 
 	channel.value = result;
 	loadBlacklist();
@@ -201,6 +242,35 @@ async function removeBlacklist(userId: string) {
 	await loadBlacklist();
 }
 
+async function loadInvitations() {
+	if (props.channelId == null) return;
+	invitations.value = await misskeyApi('channels/invitations/list', { channelId: props.channelId }).catch(() => []);
+}
+
+function inviteUrl(code: string): string {
+	return `${url}/channels/${props.channelId}?invite=${code}`;
+}
+
+async function createInvitation() {
+	if (props.channelId == null) return;
+	await os.apiWithDialog('channels/invitations/create', {
+		channelId: props.channelId,
+		expiresInMinutes: inviteExpiry.value === 'never' ? null : Number(inviteExpiry.value),
+	});
+	loadInvitations();
+}
+
+function copyInvitation(code: string) {
+	copyToClipboard(inviteUrl(code));
+}
+
+async function deleteInvitation(id: string) {
+	const { canceled } = await os.confirm({ type: 'warning', text: i18n.ts.deleteConfirm });
+	if (canceled) return;
+	await os.apiWithDialog('channels/invitations/delete', { id });
+	loadInvitations();
+}
+
 function save() {
 	const params = {
 		name: name.value,
@@ -211,6 +281,7 @@ function save() {
 		allowRenoteToExternal: allowRenoteToExternal.value,
 		callEnabled: callEnabled.value,
 		callFollowersOnly: callFollowersOnly.value,
+		isPrivate: isPrivate.value,
 	} satisfies Misskey.entities.ChannelsCreateRequest;
 
 	if (props.channelId != null) {
@@ -272,6 +343,22 @@ definePage(() => ({
 </script>
 
 <style lang="scss" module>
+.inviteItem {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 0;
+	border-bottom: solid 0.5px var(--MI_THEME-divider);
+}
+
+.inviteUrl {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	font-size: 0.9em;
+}
+
 .blacklistItem {
 	display: flex;
 	align-items: center;

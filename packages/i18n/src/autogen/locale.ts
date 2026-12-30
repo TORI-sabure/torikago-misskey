@@ -9118,6 +9118,74 @@ export interface Locale extends ILocale {
          */
         "adminEndAllCallsConfirm": string;
         /**
+         * プライベートチャンネル
+         */
+        "isPrivate": string;
+        /**
+         * 招待リンクからのみ参加できます。チャンネル検索やトレンドには表示されません。
+         */
+        "isPrivateDescription": string;
+        /**
+         * 招待リンク
+         */
+        "inviteLinks": string;
+        /**
+         * 招待リンクを作成
+         */
+        "inviteCreate": string;
+        /**
+         * 有効期限
+         */
+        "inviteExpiry": string;
+        /**
+         * 有効な招待リンクはありません
+         */
+        "inviteEmpty": string;
+        /**
+         * 招待リンクはプライベートチャンネルでのみ有効です。
+         */
+        "inviteNotPrivate": string;
+        /**
+         * このチャンネルをフォローすると参加することができます。
+         */
+        "inviteFollowToJoin": string;
+        /**
+         * フォローを解除するとこのチャンネルから脱退します。
+         */
+        "inviteLeaveNote": string;
+        /**
+         * このチャンネルは招待リンクからのみ参加できます。
+         */
+        "inviteRequired": string;
+        /**
+         * 参加できませんでした。招待リンクが無効か、期限切れの可能性があります。
+         */
+        "joinFailed": string;
+        /**
+         * 10分
+         */
+        "expiry10m": string;
+        /**
+         * 1時間
+         */
+        "expiry1h": string;
+        /**
+         * 1日
+         */
+        "expiry1d": string;
+        /**
+         * 5日
+         */
+        "expiry5d": string;
+        /**
+         * 30日
+         */
+        "expiry30d": string;
+        /**
+         * 無期限
+         */
+        "expiryNever": string;
+        /**
          * チャンネル内通話を全チャンネルで許可する
          */
         "adminCallEnabled": string;

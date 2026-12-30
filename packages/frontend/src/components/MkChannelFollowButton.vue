@@ -29,13 +29,21 @@ import { ref } from 'vue';
 import * as Misskey from 'misskey-js';
 import { misskeyApi } from '@/utility/misskey-api.js';
 import { i18n } from '@/i18n.js';
+import * as os from '@/os.js';
 
 const props = withDefaults(defineProps<{
 	channel: Misskey.entities.Channel;
 	full?: boolean;
+	// プライベートチャンネルに参加するための招待コード
+	invitationCode?: string;
 }>(), {
 	full: false,
 });
+
+const emit = defineEmits<{
+	followed: [];
+	unfollowed: [];
+}>();
 
 const isFollowing = ref(props.channel.isFollowing);
 const wait = ref(false);
@@ -49,14 +57,18 @@ async function onClick() {
 				channelId: props.channel.id,
 			});
 			isFollowing.value = false;
+			emit('unfollowed');
 		} else {
 			await misskeyApi('channels/follow', {
 				channelId: props.channel.id,
+				invitationCode: props.invitationCode ?? null,
 			});
 			isFollowing.value = true;
+			emit('followed');
 		}
 	} catch (err) {
 		console.error(err);
+		os.alert({ type: 'error', text: i18n.ts._channel.joinFailed });
 	} finally {
 		wait.value = false;
 	}

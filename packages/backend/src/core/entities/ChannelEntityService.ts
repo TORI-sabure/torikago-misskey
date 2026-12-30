@@ -129,6 +129,7 @@ export class ChannelEntityService {
 			allowRenoteToExternal: channel.allowRenoteToExternal,
 			callFollowersOnly: channel.callFollowersOnly,
 			callEnabled: channel.callEnabled,
+			isPrivate: channel.isPrivate,
 			callAvailable: isChannelCallAvailable(await this.metaService.fetch(), channel),
 
 			...(me ? {

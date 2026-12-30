@@ -55,6 +55,7 @@ export const paramDef = {
 		allowRenoteToExternal: { type: 'boolean', nullable: true },
 		callFollowersOnly: { type: 'boolean', nullable: true },
 		callEnabled: { type: 'boolean', nullable: true },
+		isPrivate: { type: 'boolean', nullable: true },
 	},
 	required: ['name'],
 } as const;
@@ -95,6 +96,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				allowRenoteToExternal: ps.allowRenoteToExternal ?? true,
 				callFollowersOnly: ps.callFollowersOnly ?? true,
 				callEnabled: ps.callEnabled ?? true,
+				isPrivate: ps.isPrivate ?? false,
 			} as MiChannel);
 
 			return await this.channelEntityService.pack(channel, me);

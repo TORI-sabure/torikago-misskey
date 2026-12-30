@@ -7,7 +7,7 @@ import ms from 'ms';
 import { In } from 'typeorm';
 import { Inject, Injectable } from '@nestjs/common';
 import { DI } from '@/di-symbols.js';
-import type { ChannelsRepository } from '@/models/_.js';
+import type { ChannelsRepository, ChannelFollowingsRepository } from '@/models/_.js';
 import { MAX_NOTE_TEXT_LENGTH } from '@/const.js';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import { NoteEntityService } from '@/core/entities/NoteEntityService.js';
@@ -42,6 +42,12 @@ export const meta = {
 	},
 
 	errors: {
+		privateChannel: {
+			message: 'You must join this private channel to post to it.',
+			code: 'PRIVATE_CHANNEL',
+			id: 'e8b2c4a1-3f6d-4b9e-a7c2-5d0f1e9b8a63',
+		},
+
 		blacklisted: {
 			message: 'You are blacklisted from this channel.',
 			code: 'BLACKLISTED',
@@ -228,12 +234,18 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		private noteCreateService: NoteCreateService,
 		@Inject(DI.channelsRepository)
 		private channelsRepository: ChannelsRepository,
+
+		@Inject(DI.channelFollowingsRepository)
+		private channelFollowingsRepository: ChannelFollowingsRepository,
 	) {
 		super(meta, paramDef, async (ps, me) => {
 			if (ps.channelId != null && me) {
 				const channel = await this.channelsRepository.findOneBy({ id: ps.channelId });
 				if (channel != null && channel.blacklistedUserIds.includes(me.id)) {
 					throw new ApiError(meta.errors.blacklisted);
+				}
+				if (channel != null && channel.isPrivate && !await this.channelFollowingsRepository.exists({ where: { followerId: me.id, followeeId: channel.id } })) {
+					throw new ApiError(meta.errors.privateChannel);
 				}
 			}
 
