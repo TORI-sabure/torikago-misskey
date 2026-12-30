@@ -1047,6 +1047,21 @@ type ChannelsFollowedResponse = operations['channels___followed']['responses']['
 type ChannelsFollowRequest = operations['channels___follow']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
+type ChannelsInvitationsCreateRequest = operations['channels___invitations___create']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsInvitationsCreateResponse = operations['channels___invitations___create']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsInvitationsDeleteRequest = operations['channels___invitations___delete']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsInvitationsListRequest = operations['channels___invitations___list']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsInvitationsListResponse = operations['channels___invitations___list']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
 type ChannelsMuteCreateRequest = operations['channels___mute___create']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
@@ -1821,6 +1836,11 @@ declare namespace entities {
         ChannelsFollowRequest,
         ChannelsFollowedRequest,
         ChannelsFollowedResponse,
+        ChannelsInvitationsCreateRequest,
+        ChannelsInvitationsCreateResponse,
+        ChannelsInvitationsDeleteRequest,
+        ChannelsInvitationsListRequest,
+        ChannelsInvitationsListResponse,
         ChannelsMuteCreateRequest,
         ChannelsMuteDeleteRequest,
         ChannelsMuteListResponse,
