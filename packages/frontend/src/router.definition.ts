@@ -350,6 +350,9 @@ export const ROUTE_DEF = [{
 }, {
 	path: '/channels/:channelId',
 	component: page(() => import('@/pages/channel.vue')),
+	query: {
+		invite: 'invite',
+	},
 }, {
 	path: '/channels',
 	component: page(() => import('@/pages/channels.vue')),
