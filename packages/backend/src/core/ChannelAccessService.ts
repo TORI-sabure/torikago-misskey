@@ -55,7 +55,7 @@ export class ChannelAccessService {
 	 * 投稿に channel の情報が無くても、channelId から非公開かどうかを調べる。
 	 */
 	@bindThis
-	public async filterHiddenNotes<T extends { channelId: string | null }>(notes: T[], me: { id: string } | null): Promise<T[]> {
+	public async filterHiddenNotes<T extends { channelId?: string | null }>(notes: T[], me: { id: string } | null): Promise<T[]> {
 		const channelIds = [...new Set(notes.map(n => n.channelId).filter((id): id is string => id != null))];
 		if (channelIds.length === 0) return notes;
 

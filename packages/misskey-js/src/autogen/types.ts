@@ -16954,6 +16954,7 @@ export interface operations {
                 'application/json': {
                     /** Format: misskey:id */
                     channelId: string;
+                    invitationCode?: string | null;
                 };
             };
         };
