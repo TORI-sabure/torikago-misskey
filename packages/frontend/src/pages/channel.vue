@@ -8,9 +8,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 	<div class="_spacer" style="--MI_SPACER-w: 700px;">
 		<div v-if="channel && tab === 'overview'" class="_gaps">
 			<MkInfo v-if="notesHidden">{{ i18n.ts._channel.notesFollowersOnlyNotice }}</MkInfo>
+			<div v-if="isOwner && channel.followApprovalRequired">
+				<MkButton rounded @click="openFollowRequests()"><i class="ti ti-user-plus"></i> {{ i18n.ts._channel.openFollowRequests }}</MkButton>
+			</div>
 			<div class="_panel" :class="$style.bannerContainer">
 				<XChannelFollowButton :channel="channel" :full="true" :class="$style.subscribe" @followed="onFollowChanged(true)" @unfollowed="onFollowChanged(false)"/>
-				<MkButton v-if="isOwner && channel.followApprovalRequired" rounded style="position: absolute; top: 16px; right: 16px;" @click="openFollowRequests()"><i class="ti ti-user-plus"></i> {{ i18n.ts._channel.openFollowRequests }}</MkButton>
 				<MkButton v-if="favorited" v-tooltip="i18n.ts.unfavorite" asLike class="button" rounded primary :class="$style.favorite" @click="unfavorite()"><i class="ti ti-star"></i></MkButton>
 				<MkButton v-else v-tooltip="i18n.ts.favorite" asLike class="button" rounded :class="$style.favorite" @click="favorite()"><i class="ti ti-star"></i></MkButton>
 				<div :style="{ backgroundImage: channel.bannerUrl ? `url(${channel.bannerUrl})` : undefined }" :class="$style.banner">
@@ -47,6 +49,22 @@ SPDX-License-Identifier: AGPL-3.0-only
 		</div>
 		<div v-else-if="tab === 'featured'">
 			<MkNotesTimeline :paginator="featuredPaginator"/>
+		</div>
+		<div v-else-if="tab === 'followers'">
+			<MkPagination :paginator="followersPaginator">
+				<template #empty><MkResult type="empty"/></template>
+				<template #default="{items}">
+					<div class="_gaps">
+						<div v-for="item in items" :key="item.id" class="_panel" :class="$style.followerItem">
+							<MkAvatar :user="item.follower" :class="$style.followerAvatar" link preview/>
+							<div :class="$style.followerName">
+								<MkA :to="userPage(item.follower)"><MkUserName :user="item.follower"/></MkA>
+								<p :class="$style.followerAcct">@{{ acct(item.follower) }}</p>
+							</div>
+						</div>
+					</div>
+				</template>
+			</MkPagination>
 		</div>
 		<div v-else-if="tab === 'search'">
 			<div v-if="notesSearchAvailable" class="_gaps">
@@ -106,6 +124,9 @@ import { notesSearchAvailable } from '@/utility/check-permissions.js';
 import { miLocalStorage } from '@/local-storage.js';
 import { useRouter } from '@/router.js';
 import { Paginator } from '@/utility/paginator.js';
+import MkPagination from '@/components/MkPagination.vue';
+import MkResult from '@/components/global/MkResult.vue';
+import { userPage, acct } from '@@/js/user.js';
 
 const router = useRouter();
 
@@ -128,6 +149,13 @@ const favorited = ref(false);
 const searchQuery = ref('');
 const searchPaginator = shallowRef();
 const searchKey = ref('');
+const followersPaginator = markRaw(new Paginator('channels/followers', {
+	limit: 20,
+	computedParams: computed(() => ({
+		channelId: props.channelId,
+	})),
+}));
+
 const featuredPaginator = markRaw(new Paginator('notes/featured', {
 	limit: 10,
 	computedParams: computed(() => ({
@@ -398,7 +426,11 @@ const headerTabs = computed(() => notesHidden.value ? [{
 	key: 'search',
 	title: i18n.ts.search,
 	icon: 'ti ti-search',
-}]);
+}, ...(isOwner.value && channel.value?.followApprovalRequired ? [{
+	key: 'followers',
+	title: i18n.ts.followers,
+	icon: 'ti ti-users',
+}] : [])]);
 
 definePage(() => ({
 	title: channel.value ? channel.value.name : i18n.ts.channel,
@@ -412,6 +444,29 @@ definePage(() => ({
 	backdrop-filter: var(--MI-blur, blur(15px));
 	background: color(from var(--MI_THEME-bg) srgb r g b / 0.5);
 	border-top: solid 0.5px var(--MI_THEME-divider);
+}
+
+.followerItem {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 16px;
+}
+
+.followerAvatar {
+	width: 42px;
+	height: 42px;
+	flex-shrink: 0;
+}
+
+.followerName {
+	min-width: 0;
+}
+
+.followerAcct {
+	margin: 0;
+	opacity: 0.7;
+	font-size: 0.9em;
 }
 
 .bannerContainer {

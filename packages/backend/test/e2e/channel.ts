@@ -117,4 +117,30 @@ describe('Channel', () => {
 			assert.strictEqual(asOwner.status, 200);
 		});
 	});
+
+	describe('Blacklist', () => {
+		test('ブラックリストに入れると、フォローが解除され、そのチャンネルのノートも見えなくなる', async () => {
+			const owner = await signup({ username: 'blacklist_owner' });
+			const member = await signup({ username: 'blacklist_member' });
+			const created = await api('channels/create', { name: 'blacklist-channel' }, owner);
+			const channelId = created.body.id;
+
+			const follow = await api('channels/follow', { channelId }, member);
+			assert.strictEqual(follow.status, 204);
+
+			const note = await post(owner, { text: 'hello blacklist', channelId });
+			const beforeBan = await api('notes/show', { noteId: note.id }, member);
+			assert.strictEqual(beforeBan.status, 200);
+
+			const banned = await api('channels/blacklist/add', { channelId, userId: member.id }, owner);
+			assert.strictEqual(banned.status, 204);
+
+			const shown = await api('channels/show', { channelId }, member);
+			assert.strictEqual(shown.body.isFollowing, false);
+
+			const afterBan = await api('notes/show', { noteId: note.id }, member);
+			assert.notStrictEqual(afterBan.status, 200);
+			assert.strictEqual(castAsError(afterBan.body as any).error.code, 'NO_SUCH_NOTE');
+		});
+	});
 });

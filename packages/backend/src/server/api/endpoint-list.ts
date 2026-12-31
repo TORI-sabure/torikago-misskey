@@ -156,6 +156,7 @@ export * as 'channels/follow-requests/list' from './endpoints/channels/follow-re
 export * as 'channels/follow-requests/accept' from './endpoints/channels/follow-requests/accept.js';
 export * as 'channels/follow-requests/reject' from './endpoints/channels/follow-requests/reject.js';
 export * as 'channels/follow-requests/cancel' from './endpoints/channels/follow-requests/cancel.js';
+export * as 'channels/followers' from './endpoints/channels/followers.js';
 export * as 'channels/my-favorites' from './endpoints/channels/my-favorites.js';
 export * as 'channels/owned' from './endpoints/channels/owned.js';
 export * as 'channels/search' from './endpoints/channels/search.js';
