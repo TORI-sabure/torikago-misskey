@@ -136,7 +136,7 @@ describe('Channel', () => {
 			assert.strictEqual(banned.status, 204);
 
 			const shown = await api('channels/show', { channelId }, member);
-			assert.strictEqual(shown.body.isFollowing, false);
+			assert.strictEqual(castAsError(shown.body as any).error.code, 'BLACKLISTED');
 
 			const afterBan = await api('notes/show', { noteId: note.id }, member);
 			assert.notStrictEqual(afterBan.status, 200);
@@ -144,8 +144,8 @@ describe('Channel', () => {
 		});
 
 		test('フォローリクエスト後にブラックリストに入れると、リクエストは消え、再度のリクエストはできない', async () => {
-			const owner = await signup({ username: 'blacklist_approval_owner' });
-			const requester = await signup({ username: 'blacklist_approval_req' });
+			const owner = await signup({ username: 'bl_appr_owner' });
+			const requester = await signup({ username: 'bl_appr_req' });
 			const created = await api('channels/create', { name: 'blacklist-approval-channel', followApprovalRequired: true }, owner);
 			const channelId = created.body.id;
 
