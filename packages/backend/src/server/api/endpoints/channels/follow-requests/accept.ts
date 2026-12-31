@@ -76,6 +76,9 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				throw new ApiError(meta.errors.noSuchRequest);
 			}
 			await this.channelFollowRequestsRepository.delete(request.id);
+			if (channel.blacklistedUserIds.includes(ps.userId)) {
+				throw new ApiError(meta.errors.noSuchRequest);
+			}
 
 			const follower = await this.usersRepository.findOneByOrFail({ id: ps.userId });
 			try {

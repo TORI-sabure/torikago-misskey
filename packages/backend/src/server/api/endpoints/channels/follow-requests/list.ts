@@ -91,10 +91,13 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				take: ps.limit,
 			});
 
-			const followers = await this.userEntityService.packMany(requests.map(r => r.followerId), me);
+			// ブラックリストに入ったユーザーのリクエストは表示しない
+			const visibleRequests = requests.filter(r => !channel.blacklistedUserIds.includes(r.followerId));
+
+			const followers = await this.userEntityService.packMany(visibleRequests.map(r => r.followerId), me);
 			const followerMap = new Map(followers.map(f => [f.id, f]));
 
-			return requests.map(r => ({
+			return visibleRequests.map(r => ({
 				id: r.id,
 				createdAt: r.createdAt.toISOString(),
 				follower: followerMap.get(r.followerId)!,

@@ -142,5 +142,25 @@ describe('Channel', () => {
 			assert.notStrictEqual(afterBan.status, 200);
 			assert.strictEqual(castAsError(afterBan.body as any).error.code, 'NO_SUCH_NOTE');
 		});
+
+		test('フォローリクエスト後にブラックリストに入れると、リクエストは消え、再度のリクエストはできない', async () => {
+			const owner = await signup({ username: 'blacklist_approval_owner' });
+			const requester = await signup({ username: 'blacklist_approval_req' });
+			const created = await api('channels/create', { name: 'blacklist-approval-channel', followApprovalRequired: true }, owner);
+			const channelId = created.body.id;
+
+			const req = await api('channels/follow', { channelId }, requester);
+			assert.strictEqual(req.status, 204);
+
+			const banned = await api('channels/blacklist/add', { channelId, userId: requester.id }, owner);
+			assert.strictEqual(banned.status, 204);
+
+			const list = await api('channels/follow-requests/list', { channelId }, owner);
+			assert.strictEqual(list.body.some((x: any) => x.follower.id === requester.id), false);
+
+			const again = await api('channels/follow', { channelId }, requester);
+			assert.strictEqual(again.status, 400);
+			assert.strictEqual(castAsError(again.body as any).error.code, 'BLACKLISTED');
+		});
 	});
 });

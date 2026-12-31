@@ -7,7 +7,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { In } from 'typeorm';
 import { DI } from '@/di-symbols.js';
-import type { ChannelFollowRequestsRepository, FollowRequestsRepository, NotesRepository, MiUser, UsersRepository } from '@/models/_.js';
+import type { ChannelFollowRequestsRepository, ChannelsRepository, FollowRequestsRepository, NotesRepository, MiUser, UsersRepository } from '@/models/_.js';
 import { awaitAll } from '@/misc/prelude/await-all.js';
 import type { MiGroupedNotification, MiNotification } from '@/models/Notification.js';
 import type { MiNote } from '@/models/Note.js';
@@ -55,6 +55,9 @@ export class NotificationEntityService implements OnModuleInit {
 
 		@Inject(DI.channelFollowRequestsRepository)
 		private channelFollowRequestsRepository: ChannelFollowRequestsRepository,
+
+		@Inject(DI.channelsRepository)
+		private channelsRepository: ChannelsRepository,
 
 		private cacheService: CacheService,
 	) {
@@ -266,7 +269,17 @@ export class NotificationEntityService implements OnModuleInit {
 					followerId: In(channelFollowRequestNotifications.map(x => x.notifierId)),
 				},
 			});
-			validNotifications = validNotifications.filter(x => (x.type !== 'receiveChannelFollowRequest') || channelReqs.some(r => r.channelId === x.channelId && r.followerId === x.notifierId));
+			// ブラックリストに入ったユーザーからのリクエストは、管理者に通知しない
+			const reqChannels = await this.channelsRepository.find({
+				where: { id: In(channelFollowRequestNotifications.map(x => x.channelId)) },
+				select: ['id', 'blacklistedUserIds'],
+			});
+			validNotifications = validNotifications.filter(x => {
+				if (x.type !== 'receiveChannelFollowRequest') return true;
+				const channel = reqChannels.find(c => c.id === x.channelId);
+				if (channel == null || channel.blacklistedUserIds.includes(x.notifierId)) return false;
+				return channelReqs.some(r => r.channelId === x.channelId && r.followerId === x.notifierId);
+			});
 		}
 
 		const packPromises = validNotifications.map(x => {
