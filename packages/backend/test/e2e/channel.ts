@@ -55,11 +55,19 @@ describe('Channel', () => {
 			channel = res.body;
 		});
 
+		test('作成者はチャンネル作成時に自動でフォローされている', async () => {
+			const res = await api('channels/show', { channelId: channel.id }, alice);
+			assert.strictEqual(res.status, 200);
+			assert.strictEqual(res.body.isFollowing, true);
+		});
+
 		test('フォローしているチャンネルを再度フォローするとALREADY_FOLLOWINGエラーになる', async () => {
-			const res1 = await api('channels/follow', { channelId: channel.id }, alice);
+			const carol = await signup({ username: 'carol_follow' });
+
+			const res1 = await api('channels/follow', { channelId: channel.id }, carol);
 			assert.strictEqual(res1.status, 204);
 
-			const res2 = await api('channels/follow', { channelId: channel.id }, alice);
+			const res2 = await api('channels/follow', { channelId: channel.id }, carol);
 			assert.strictEqual(res2.status, 400);
 			assert.strictEqual(castAsError(res2.body as any).error.code, 'ALREADY_FOLLOWING');
 		});
@@ -67,8 +75,8 @@ describe('Channel', () => {
 
 	describe('Follow approval', () => {
 		test('フォロー承認制のチャンネルへのフォローはリクエストになり、管理者が承認するとフォローされる', async () => {
-			const owner = await signup({ username: 'approval-owner' });
-			const requester = await signup({ username: 'approval-requester' });
+			const owner = await signup({ username: 'approval_owner' });
+			const requester = await signup({ username: 'approval_requester' });
 			const created = await api('channels/create', { name: 'approval-channel', followApprovalRequired: true }, owner);
 			assert.strictEqual(created.status, 200);
 			const channelId = created.body.id;
@@ -94,8 +102,8 @@ describe('Channel', () => {
 		});
 
 		test('フォロワー限定のチャンネルのノートは、フォローしていないユーザーには表示されない', async () => {
-			const owner = await signup({ username: 'notes-owner' });
-			const outsider = await signup({ username: 'notes-outsider' });
+			const owner = await signup({ username: 'notes_owner' });
+			const outsider = await signup({ username: 'notes_outsider' });
 			const created = await api('channels/create', { name: 'followers-only-channel', notesFollowersOnly: true }, owner);
 			const channelId = created.body.id;
 
