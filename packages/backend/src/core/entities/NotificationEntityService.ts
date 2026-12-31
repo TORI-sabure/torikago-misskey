@@ -272,7 +272,7 @@ export class NotificationEntityService implements OnModuleInit {
 			// ブラックリストに入ったユーザーからのリクエストは、管理者に通知しない
 			const reqChannels = await this.channelsRepository.find({
 				where: { id: In(channelFollowRequestNotifications.map(x => x.channelId)) },
-				select: ['id', 'blacklistedUserIds'],
+				select: { id: true, blacklistedUserIds: true },
 			});
 			validNotifications = validNotifications.filter(x => {
 				if (x.type !== 'receiveChannelFollowRequest') return true;

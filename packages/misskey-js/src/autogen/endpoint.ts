@@ -202,8 +202,15 @@ import type {
 	ChannelsFavoriteRequest,
 	ChannelsFeaturedResponse,
 	ChannelsFollowRequest,
+	ChannelsFollowRequestsAcceptRequest,
+	ChannelsFollowRequestsCancelRequest,
+	ChannelsFollowRequestsListRequest,
+	ChannelsFollowRequestsListResponse,
+	ChannelsFollowRequestsRejectRequest,
 	ChannelsFollowedRequest,
 	ChannelsFollowedResponse,
+	ChannelsFollowersRequest,
+	ChannelsFollowersResponse,
 	ChannelsMuteCreateRequest,
 	ChannelsMuteDeleteRequest,
 	ChannelsMuteListResponse,
@@ -837,7 +844,12 @@ export type Endpoints = {
 	'channels/favorite': { req: ChannelsFavoriteRequest; res: EmptyResponse };
 	'channels/featured': { req: EmptyRequest; res: ChannelsFeaturedResponse };
 	'channels/follow': { req: ChannelsFollowRequest; res: EmptyResponse };
+	'channels/follow-requests/accept': { req: ChannelsFollowRequestsAcceptRequest; res: EmptyResponse };
+	'channels/follow-requests/cancel': { req: ChannelsFollowRequestsCancelRequest; res: EmptyResponse };
+	'channels/follow-requests/list': { req: ChannelsFollowRequestsListRequest; res: ChannelsFollowRequestsListResponse };
+	'channels/follow-requests/reject': { req: ChannelsFollowRequestsRejectRequest; res: EmptyResponse };
 	'channels/followed': { req: ChannelsFollowedRequest; res: ChannelsFollowedResponse };
+	'channels/followers': { req: ChannelsFollowersRequest; res: ChannelsFollowersResponse };
 	'channels/mute/create': { req: ChannelsMuteCreateRequest; res: EmptyResponse };
 	'channels/mute/delete': { req: ChannelsMuteDeleteRequest; res: EmptyResponse };
 	'channels/mute/list': { req: EmptyRequest; res: ChannelsMuteListResponse };

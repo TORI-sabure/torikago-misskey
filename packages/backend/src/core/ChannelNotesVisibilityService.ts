@@ -39,7 +39,7 @@ export class ChannelNotesVisibilityService {
 
 		const channels = await this.channelsRepository.find({
 			where: { id: In(channelIds) },
-			select: ['id', 'userId', 'notesFollowersOnly', 'blacklistedUserIds'],
+			select: { id: true, userId: true, notesFollowersOnly: true, blacklistedUserIds: true },
 		});
 		const hidden = await this.resolveHiddenChannelIds(channels, me);
 		if (hidden.size === 0) return notes;
