@@ -76,6 +76,7 @@ import { FeaturedService } from './FeaturedService.js';
 import { FanoutTimelineService } from './FanoutTimelineService.js';
 import { ChannelFollowingService } from './ChannelFollowingService.js';
 import { ChannelCallService } from './ChannelCallService.js';
+import { ChannelNotesVisibilityService } from './ChannelNotesVisibilityService.js';
 import { ChatService } from './ChatService.js';
 import { RegistryApiService } from './RegistryApiService.js';
 import { ReversiService } from './ReversiService.js';
@@ -228,6 +229,7 @@ const $FanoutTimelineService: Provider = { provide: 'FanoutTimelineService', use
 const $FanoutTimelineEndpointService: Provider = { provide: 'FanoutTimelineEndpointService', useExisting: FanoutTimelineEndpointService };
 const $ChannelFollowingService: Provider = { provide: 'ChannelFollowingService', useExisting: ChannelFollowingService };
 const $ChannelCallService: Provider = { provide: 'ChannelCallService', useExisting: ChannelCallService };
+const $ChannelNotesVisibilityService: Provider = { provide: 'ChannelNotesVisibilityService', useExisting: ChannelNotesVisibilityService };
 const $ChannelMutingService: Provider = { provide: 'ChannelMutingService', useExisting: ChannelMutingService };
 const $ChatService: Provider = { provide: 'ChatService', useExisting: ChatService };
 const $RegistryApiService: Provider = { provide: 'RegistryApiService', useExisting: RegistryApiService };
@@ -382,6 +384,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		FanoutTimelineEndpointService,
 		ChannelFollowingService,
 		ChannelCallService,
+		ChannelNotesVisibilityService,
 		ChannelMutingService,
 		ChatService,
 		RegistryApiService,
@@ -534,6 +537,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		$FanoutTimelineEndpointService,
 		$ChannelFollowingService,
 		$ChannelCallService,
+		$ChannelNotesVisibilityService,
 		$ChannelMutingService,
 		$ChatService,
 		$RegistryApiService,
@@ -686,6 +690,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		FanoutTimelineEndpointService,
 		ChannelFollowingService,
 		ChannelCallService,
+		ChannelNotesVisibilityService,
 		ChannelMutingService,
 		ChatService,
 		RegistryApiService,
@@ -836,6 +841,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		$FanoutTimelineEndpointService,
 		$ChannelFollowingService,
 		$ChannelCallService,
+		$ChannelNotesVisibilityService,
 		$ChannelMutingService,
 		$ChatService,
 		$RegistryApiService,

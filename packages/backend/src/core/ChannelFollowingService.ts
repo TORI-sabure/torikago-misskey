@@ -11,7 +11,6 @@ import { MiChannel } from '@/models/_.js';
 import { IdService } from '@/core/IdService.js';
 import { GlobalEvents, GlobalEventService } from '@/core/GlobalEventService.js';
 import { bindThis } from '@/decorators.js';
-import type { MiLocalUser } from '@/models/User.js';
 import { RedisKVCache } from '@/misc/cache.js';
 import { IdentifiableError } from '@/misc/identifiable-error.js';
 import { isDuplicateKeyValueError } from '@/misc/is-duplicate-key-value-error.js';
@@ -95,7 +94,7 @@ export class ChannelFollowingService implements OnModuleInit {
 
 	@bindThis
 	public async follow(
-		requestUser: MiLocalUser,
+		requestUser: { id: MiUser['id'] },
 		targetChannel: MiChannel,
 	): Promise<void> {
 		try {
@@ -119,7 +118,7 @@ export class ChannelFollowingService implements OnModuleInit {
 
 	@bindThis
 	public async unfollow(
-		requestUser: MiLocalUser,
+		requestUser: { id: MiUser['id'] },
 		targetChannel: MiChannel,
 	): Promise<void> {
 		await this.channelFollowingsRepository.delete({

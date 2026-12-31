@@ -85,11 +85,23 @@ export const packedChannelSchema = {
 			type: 'boolean',
 			optional: false, nullable: false,
 		},
+		followApprovalRequired: {
+			type: 'boolean',
+			optional: false, nullable: false,
+		},
+		notesFollowersOnly: {
+			type: 'boolean',
+			optional: false, nullable: false,
+		},
 		callAvailable: {
 			type: 'boolean',
 			optional: false, nullable: false,
 		},
 		isFollowing: {
+			type: 'boolean',
+			optional: true, nullable: false,
+		},
+		isFollowRequested: {
 			type: 'boolean',
 			optional: true, nullable: false,
 		},

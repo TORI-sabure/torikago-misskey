@@ -14,6 +14,12 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<template v-if="isFollowing">
 			<span v-if="full" :class="$style.text">{{ i18n.ts.unfollow }}</span><i class="ti ti-minus"></i>
 		</template>
+		<template v-else-if="isRequested">
+			<span v-if="full" :class="$style.text">{{ i18n.ts._channel.followRequested }}</span><i class="ti ti-clock"></i>
+		</template>
+		<template v-else-if="channel.followApprovalRequired">
+			<span v-if="full" :class="$style.text">{{ i18n.ts._channel.followRequest }}</span><i class="ti ti-user-plus"></i>
+		</template>
 		<template v-else>
 			<span v-if="full" :class="$style.text">{{ i18n.ts.follow }}</span><i class="ti ti-plus"></i>
 		</template>
@@ -37,7 +43,16 @@ const props = withDefaults(defineProps<{
 	full: false,
 });
 
+const emit = defineEmits<{
+	followed: [];
+	unfollowed: [];
+	requested: [];
+	requestCanceled: [];
+}>();
+
 const isFollowing = ref(props.channel.isFollowing);
+// フォロー承認制のチャンネルで、管理者の承認を待っているかどうか
+const isRequested = ref(props.channel.isFollowRequested ?? false);
 const wait = ref(false);
 
 async function onClick() {
@@ -49,11 +64,25 @@ async function onClick() {
 				channelId: props.channel.id,
 			});
 			isFollowing.value = false;
+			emit('unfollowed');
+		} else if (isRequested.value) {
+			await misskeyApi('channels/follow-requests/cancel', {
+				channelId: props.channel.id,
+			});
+			isRequested.value = false;
+			emit('requestCanceled');
+		} else if (props.channel.followApprovalRequired) {
+			await misskeyApi('channels/follow', {
+				channelId: props.channel.id,
+			});
+			isRequested.value = true;
+			emit('requested');
 		} else {
 			await misskeyApi('channels/follow', {
 				channelId: props.channel.id,
 			});
 			isFollowing.value = true;
+			emit('followed');
 		}
 	} catch (err) {
 		console.error(err);

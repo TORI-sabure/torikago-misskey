@@ -301,6 +301,10 @@ export interface Locale extends ILocale {
      */
     "receiveFollowRequest": string;
     /**
+     * チャンネルへのフォローリクエストがありました
+     */
+    "receiveChannelFollowRequest": string;
+    /**
      * フォローが承認されました
      */
     "followRequestAccepted": string;
@@ -9045,6 +9049,54 @@ export interface Locale extends ILocale {
          * オフにすると、チャンネルを見られるすべてのユーザーが通話に参加できます。
          */
         "callFollowersOnlyDescription": string;
+        /**
+         * チャンネルのフォローを承認制にする
+         */
+        "followApprovalRequired": string;
+        /**
+         * オンにすると、フォローはリクエストになり、チャンネルの管理者が承認するまでフォローされません。
+         */
+        "followApprovalRequiredDescription": string;
+        /**
+         * チャンネルのノートをチャンネルをフォロー中のユーザーのみに表示する
+         */
+        "notesFollowersOnly": string;
+        /**
+         * オンにすると、フォローしていないユーザーにはこのチャンネルのノートやプロフィールのノートが表示されません。
+         */
+        "notesFollowersOnlyDescription": string;
+        /**
+         * このチャンネルのノートは、フォロー中のユーザーのみ閲覧できます。
+         */
+        "notesFollowersOnlyNotice": string;
+        /**
+         * フォローリクエスト
+         */
+        "followRequest": string;
+        /**
+         * リクエスト中
+         */
+        "followRequested": string;
+        /**
+         * フォローリクエストを送信しました。チャンネルの管理者が承認するまでお待ちください。
+         */
+        "followRequestSent": string;
+        /**
+         * フォローリクエスト
+         */
+        "followRequests": string;
+        /**
+         * チャンネルへのフォローリクエストを承認または拒否できます。
+         */
+        "followRequestsDescription": string;
+        /**
+         * フォローリクエストはありません
+         */
+        "noFollowRequests": string;
+        /**
+         * フォローリクエストを見る
+         */
+        "openFollowRequests": string;
         /**
          * サーバーの設定により、このチャンネルでは通話を利用できません。
          */

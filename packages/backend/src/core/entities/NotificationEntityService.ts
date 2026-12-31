@@ -7,7 +7,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { In } from 'typeorm';
 import { DI } from '@/di-symbols.js';
-import type { FollowRequestsRepository, NotesRepository, MiUser, UsersRepository } from '@/models/_.js';
+import type { ChannelFollowRequestsRepository, FollowRequestsRepository, NotesRepository, MiUser, UsersRepository } from '@/models/_.js';
 import { awaitAll } from '@/misc/prelude/await-all.js';
 import type { MiGroupedNotification, MiNotification } from '@/models/Notification.js';
 import type { MiNote } from '@/models/Note.js';
@@ -52,6 +52,9 @@ export class NotificationEntityService implements OnModuleInit {
 
 		@Inject(DI.followRequestsRepository)
 		private followRequestsRepository: FollowRequestsRepository,
+
+		@Inject(DI.channelFollowRequestsRepository)
+		private channelFollowRequestsRepository: ChannelFollowRequestsRepository,
 
 		private cacheService: CacheService,
 	) {
@@ -185,7 +188,7 @@ export class NotificationEntityService implements OnModuleInit {
 			...(notification.type === 'achievementEarned' ? {
 				achievement: notification.achievement,
 			} : {}),
-			...(notification.type === 'channelCall' ? {
+			...(notification.type === 'channelCall' || notification.type === 'receiveChannelFollowRequest' ? {
 				channelId: notification.channelId,
 			} : {}),
 			...(notification.type === 'exportCompleted' ? {
@@ -252,6 +255,18 @@ export class NotificationEntityService implements OnModuleInit {
 				},
 			});
 			validNotifications = validNotifications.filter(x => (x.type !== 'receiveFollowRequest') || reqs.some(r => r.followerId === x.notifierId));
+		}
+
+		// 既に解決されたチャンネルのフォローリクエストの通知を除外
+		const channelFollowRequestNotifications = validNotifications.filter((x): x is FilterUnionByProperty<T, 'type', 'receiveChannelFollowRequest'> => x.type === 'receiveChannelFollowRequest');
+		if (channelFollowRequestNotifications.length > 0) {
+			const channelReqs = await this.channelFollowRequestsRepository.find({
+				where: {
+					channelId: In(channelFollowRequestNotifications.map(x => x.channelId)),
+					followerId: In(channelFollowRequestNotifications.map(x => x.notifierId)),
+				},
+			});
+			validNotifications = validNotifications.filter(x => (x.type !== 'receiveChannelFollowRequest') || channelReqs.some(r => r.channelId === x.channelId && r.followerId === x.notifierId));
 		}
 
 		const packPromises = validNotifications.map(x => {

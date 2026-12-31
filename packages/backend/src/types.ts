@@ -18,6 +18,7 @@
  * followRequestAccepted - 自分の送ったフォローリクエストが承認された
  * roleAssigned - ロールが付与された
  * chatRoomInvitationReceived - チャットルームに招待された
+ * receiveChannelFollowRequest - フォロー承認制のチャンネルへフォローリクエストされた
  * channelCall - フォロー中のチャンネルで通話が開始された
  * achievementEarned - 実績を獲得
  * exportCompleted - エクスポートが完了
@@ -41,6 +42,7 @@ export const notificationTypes = [
 	'followRequestAccepted',
 	'roleAssigned',
 	'chatRoomInvitationReceived',
+	'receiveChannelFollowRequest',
 	'channelCall',
 	'achievementEarned',
 	'exportCompleted',

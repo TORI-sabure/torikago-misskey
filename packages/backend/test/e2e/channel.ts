@@ -64,4 +64,49 @@ describe('Channel', () => {
 			assert.strictEqual(castAsError(res2.body as any).error.code, 'ALREADY_FOLLOWING');
 		});
 	});
+
+	describe('Follow approval', () => {
+		test('フォロー承認制のチャンネルへのフォローはリクエストになり、管理者が承認するとフォローされる', async () => {
+			const owner = await signup({ username: 'approval-owner' });
+			const requester = await signup({ username: 'approval-requester' });
+			const created = await api('channels/create', { name: 'approval-channel', followApprovalRequired: true }, owner);
+			assert.strictEqual(created.status, 200);
+			const channelId = created.body.id;
+
+			const req = await api('channels/follow', { channelId }, requester);
+			assert.strictEqual(req.status, 204);
+
+			const shown = await api('channels/show', { channelId }, requester);
+			assert.strictEqual(shown.body.isFollowing, false);
+			assert.strictEqual(shown.body.isFollowRequested, true);
+
+			const list = await api('channels/follow-requests/list', { channelId }, owner);
+			assert.strictEqual(list.status, 200);
+			assert.strictEqual(list.body.length, 1);
+			assert.strictEqual(list.body[0].follower.id, requester.id);
+
+			const accepted = await api('channels/follow-requests/accept', { channelId, userId: requester.id }, owner);
+			assert.strictEqual(accepted.status, 204);
+
+			const after = await api('channels/show', { channelId }, requester);
+			assert.strictEqual(after.body.isFollowing, true);
+			assert.strictEqual(after.body.isFollowRequested, false);
+		});
+
+		test('フォロワー限定のチャンネルのノートは、フォローしていないユーザーには表示されない', async () => {
+			const owner = await signup({ username: 'notes-owner' });
+			const outsider = await signup({ username: 'notes-outsider' });
+			const created = await api('channels/create', { name: 'followers-only-channel', notesFollowersOnly: true }, owner);
+			const channelId = created.body.id;
+
+			const note = await post(owner, { text: 'followers only', channelId });
+
+			const asOutsider = await api('notes/show', { noteId: note.id }, outsider);
+			assert.notStrictEqual(asOutsider.status, 200);
+			assert.strictEqual(castAsError(asOutsider.body as any).error.code, 'NO_SUCH_NOTE');
+
+			const asOwner = await api('notes/show', { noteId: note.id }, owner);
+			assert.strictEqual(asOwner.status, 200);
+		});
+	});
 });

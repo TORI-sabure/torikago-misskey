@@ -100,6 +100,12 @@ export type MiNotification = {
 	createdAt: string;
 	achievement: string;
 } | {
+	type: 'receiveChannelFollowRequest';
+	id: string;
+	createdAt: string;
+	notifierId: MiUser['id'];
+	channelId: MiChannel['id'];
+} | {
 	type: 'channelCall';
 	id: string;
 	createdAt: string;

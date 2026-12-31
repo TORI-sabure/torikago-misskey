@@ -67,6 +67,8 @@ export const paramDef = {
 		allowRenoteToExternal: { type: 'boolean', nullable: true },
 		callFollowersOnly: { type: 'boolean', nullable: true },
 		callEnabled: { type: 'boolean', nullable: true },
+		followApprovalRequired: { type: 'boolean', nullable: true },
+		notesFollowersOnly: { type: 'boolean', nullable: true },
 	},
 	required: ['channelId'],
 } as const;
@@ -124,6 +126,8 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				...(typeof ps.allowRenoteToExternal === 'boolean' ? { allowRenoteToExternal: ps.allowRenoteToExternal } : {}),
 				...(typeof ps.callFollowersOnly === 'boolean' ? { callFollowersOnly: ps.callFollowersOnly } : {}),
 				...(typeof ps.callEnabled === 'boolean' ? { callEnabled: ps.callEnabled } : {}),
+				...(typeof ps.followApprovalRequired === 'boolean' ? { followApprovalRequired: ps.followApprovalRequired } : {}),
+				...(typeof ps.notesFollowersOnly === 'boolean' ? { notesFollowersOnly: ps.notesFollowersOnly } : {}),
 			});
 
 			return await this.channelEntityService.pack(channel.id, me);

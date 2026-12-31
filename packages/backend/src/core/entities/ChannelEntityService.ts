@@ -8,7 +8,7 @@ import { In } from 'typeorm';
 import { DI } from '@/di-symbols.js';
 import type {
 	ChannelFavoritesRepository,
-	ChannelFollowingsRepository, ChannelMutingRepository,
+	ChannelFollowingsRepository, ChannelFollowRequestsRepository, ChannelMutingRepository,
 	ChannelsRepository,
 	DriveFilesRepository,
 	MiDriveFile,
@@ -50,6 +50,8 @@ export class ChannelEntityService {
 		private driveFileEntityService: DriveFileEntityService,
 		private idService: IdService,
 		private metaService: MetaService,
+		@Inject(DI.channelFollowRequestsRepository)
+		private channelFollowRequestsRepository: ChannelFollowRequestsRepository,
 	) {
 	}
 
@@ -75,6 +77,7 @@ export class ChannelEntityService {
 		}
 
 		let isFollowing = false;
+		let isFollowRequested = false;
 		let isFavorited = false;
 		let isMuting = false;
 		if (me) {
@@ -84,6 +87,15 @@ export class ChannelEntityService {
 					followeeId: channel.id,
 				},
 			});
+
+			if (!isFollowing && channel.followApprovalRequired) {
+				isFollowRequested = await this.channelFollowRequestsRepository.exists({
+					where: {
+						followerId: me.id,
+						channelId: channel.id,
+					},
+				});
+			}
 
 			isFavorited = opts?.favorites?.has(channel.id) ?? await this.channelFavoritesRepository.exists({
 				where: {
@@ -129,10 +141,13 @@ export class ChannelEntityService {
 			allowRenoteToExternal: channel.allowRenoteToExternal,
 			callFollowersOnly: channel.callFollowersOnly,
 			callEnabled: channel.callEnabled,
+			followApprovalRequired: channel.followApprovalRequired,
+			notesFollowersOnly: channel.notesFollowersOnly,
 			callAvailable: isChannelCallAvailable(await this.metaService.fetch(), channel),
 
 			...(me ? {
 				isFollowing,
+				isFollowRequested,
 				isFavorited,
 				isMuting,
 				hasUnreadNote: false, // 後方互換性のため

@@ -344,6 +344,10 @@ export const ROUTE_DEF = [{
 	component: page(() => import('@/pages/channel-editor.vue')),
 	loginRequired: true,
 }, {
+	path: '/channels/:channelId/follow-requests',
+	component: page(() => import('@/pages/channel-follow-requests.vue')),
+	loginRequired: true,
+}, {
 	path: '/channels/new',
 	component: page(() => import('@/pages/channel-editor.vue')),
 	loginRequired: true,

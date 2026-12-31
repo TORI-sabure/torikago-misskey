@@ -7,8 +7,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 <PageWithHeader v-model:tab="tab" :actions="headerActions" :tabs="headerTabs" :swipable="true">
 	<div class="_spacer" style="--MI_SPACER-w: 700px;">
 		<div v-if="channel && tab === 'overview'" class="_gaps">
+			<MkInfo v-if="notesHidden">{{ i18n.ts._channel.notesFollowersOnlyNotice }}</MkInfo>
 			<div class="_panel" :class="$style.bannerContainer">
-				<XChannelFollowButton :channel="channel" :full="true" :class="$style.subscribe"/>
+				<XChannelFollowButton :channel="channel" :full="true" :class="$style.subscribe" @followed="onFollowChanged(true)" @unfollowed="onFollowChanged(false)"/>
+				<MkButton v-if="isOwner && channel.followApprovalRequired" rounded style="position: absolute; top: 16px; right: 16px;" @click="openFollowRequests()"><i class="ti ti-user-plus"></i> {{ i18n.ts._channel.openFollowRequests }}</MkButton>
 				<MkButton v-if="favorited" v-tooltip="i18n.ts.unfavorite" asLike class="button" rounded primary :class="$style.favorite" @click="unfavorite()"><i class="ti ti-star"></i></MkButton>
 				<MkButton v-else v-tooltip="i18n.ts.favorite" asLike class="button" rounded :class="$style.favorite" @click="favorite()"><i class="ti ti-star"></i></MkButton>
 				<div :style="{ backgroundImage: channel.bannerUrl ? `url(${channel.bannerUrl})` : undefined }" :class="$style.banner">
@@ -149,6 +151,10 @@ watch(() => props.channelId, async () => {
 	favorited.value = _channel.isFavorited ?? false;
 	if (favorited.value || _channel.isFollowing) {
 		tab.value = 'timeline';
+	}
+	// ノートをフォロー中のユーザーのみに表示するチャンネルで、フォローしていなければ概要タブのみ
+	if (_channel.notesFollowersOnly && !_channel.isFollowing && _channel.userId !== $i?.id) {
+		tab.value = 'overview';
 	}
 	// 通話バーから開かれた場合は、通話タブを開く (要求は一度だけ使う)
 	if (callSession.focusRequest.channelId === props.channelId) {
@@ -343,9 +349,36 @@ const headerActions = computed(() => {
 	}
 });
 
+const isOwner = computed(() => channel.value != null && $i != null && channel.value.userId === $i.id);
+// ノートをフォロー中のユーザーのみに表示するチャンネルで、フォローしていない場合 (管理者を除く)、概要以外は表示しない
+const notesHidden = computed(() => channel.value != null && channel.value.notesFollowersOnly && !channel.value.isFollowing && !isOwner.value);
+
+function openFollowRequests() {
+	router.push('/channels/:channelId/follow-requests', {
+		params: {
+			channelId: props.channelId,
+		},
+	});
+}
+
+// フォローの状態が変わったとき、チャンネル情報を更新する
+function onFollowChanged(following: boolean) {
+	if (channel.value == null) return;
+	channel.value = { ...channel.value, isFollowing: following };
+	if (following) {
+		tab.value = 'timeline';
+	} else if (notesHidden.value) {
+		tab.value = 'overview';
+	}
+}
+
 const callTabAvailable = computed(() => channel.value != null && $i != null && channel.value.callAvailable && (channel.value.isFollowing || !channel.value.callFollowersOnly));
 
-const headerTabs = computed(() => [{
+const headerTabs = computed(() => notesHidden.value ? [{
+	key: 'overview',
+	title: i18n.ts.overview,
+	icon: 'ti ti-info-circle',
+}] : [{
 	key: 'overview',
 	title: i18n.ts.overview,
 	icon: 'ti ti-info-circle',

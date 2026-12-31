@@ -34,6 +34,15 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<template #label>{{ i18n.ts._channel.callFollowersOnly }}</template>
 				<template #caption>{{ i18n.ts._channel.callFollowersOnlyDescription }}</template>
 			</MkSwitch>
+
+			<MkSwitch v-model="followApprovalRequired">
+				<template #label>{{ i18n.ts._channel.followApprovalRequired }}</template>
+				<template #caption>{{ i18n.ts._channel.followApprovalRequiredDescription }}</template>
+			</MkSwitch>
+			<MkSwitch v-model="notesFollowersOnly">
+				<template #label>{{ i18n.ts._channel.notesFollowersOnly }}</template>
+				<template #caption>{{ i18n.ts._channel.notesFollowersOnlyDescription }}</template>
+			</MkSwitch>
 			<MkInfo v-if="channel && callEnabled && !channel.callAvailable" warn>{{ i18n.ts._channel.callDisabledByServer }}</MkInfo>
 
 			<div>
@@ -128,6 +137,8 @@ const isSensitive = ref(false);
 const allowRenoteToExternal = ref(true);
 const callEnabled = ref(true);
 const callFollowersOnly = ref(true);
+const followApprovalRequired = ref(false);
+const notesFollowersOnly = ref(false);
 const pinnedNoteIds = ref<Misskey.entities.Note['id'][]>([]);
 
 watch(() => bannerId.value, async () => {
@@ -157,6 +168,8 @@ async function fetchChannel() {
 	allowRenoteToExternal.value = result.allowRenoteToExternal;
 	callEnabled.value = result.callEnabled;
 	callFollowersOnly.value = result.callFollowersOnly;
+	followApprovalRequired.value = result.followApprovalRequired;
+	notesFollowersOnly.value = result.notesFollowersOnly;
 
 	channel.value = result;
 	loadBlacklist();
@@ -211,6 +224,8 @@ function save() {
 		allowRenoteToExternal: allowRenoteToExternal.value,
 		callEnabled: callEnabled.value,
 		callFollowersOnly: callFollowersOnly.value,
+		followApprovalRequired: followApprovalRequired.value,
+		notesFollowersOnly: notesFollowersOnly.value,
 	} satisfies Misskey.entities.ChannelsCreateRequest;
 
 	if (props.channelId != null) {
