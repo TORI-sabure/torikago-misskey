@@ -8,7 +8,6 @@ import { LessThan } from 'typeorm';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import type { ChannelFollowingsRepository, ChannelsRepository } from '@/models/_.js';
 import { DI } from '@/di-symbols.js';
-import { RoleService } from '@/core/RoleService.js';
 import { UserEntityService } from '@/core/entities/UserEntityService.js';
 import { ApiError } from '@/server/api/error.js';
 import { IdService } from '@/core/IdService.js';
@@ -16,7 +15,7 @@ import { IdService } from '@/core/IdService.js';
 export const meta = {
 	tags: ['channels'],
 
-	requireCredential: true,
+	requireCredential: false,
 
 	kind: 'read:channels',
 
@@ -25,11 +24,6 @@ export const meta = {
 			message: 'No such channel.',
 			code: 'NO_SUCH_CHANNEL',
 			id: 'd2a8e3a2-7f4c-4e3b-9c5a-4d9f0b6e8c32',
-		},
-		notAllowed: {
-			message: 'You are not allowed to manage this channel.',
-			code: 'NOT_ALLOWED',
-			id: '0a6e7d4c-2b8f-4c1e-9d3a-5f7b8c9d0e12',
 		},
 	},
 
@@ -71,7 +65,6 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		@Inject(DI.channelFollowingsRepository)
 		private channelFollowingsRepository: ChannelFollowingsRepository,
 
-		private roleService: RoleService,
 		private userEntityService: UserEntityService,
 		private idService: IdService,
 	) {
@@ -79,9 +72,6 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			const channel = await this.channelsRepository.findOneBy({ id: ps.channelId });
 			if (channel == null) {
 				throw new ApiError(meta.errors.noSuchChannel);
-			}
-			if (channel.userId !== me.id && !await this.roleService.isModerator(me)) {
-				throw new ApiError(meta.errors.notAllowed);
 			}
 
 			const followings = await this.channelFollowingsRepository.find({

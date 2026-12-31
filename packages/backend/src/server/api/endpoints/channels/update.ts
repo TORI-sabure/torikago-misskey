@@ -69,6 +69,7 @@ export const paramDef = {
 		callEnabled: { type: 'boolean', nullable: true },
 		followApprovalRequired: { type: 'boolean', nullable: true },
 		notesFollowersOnly: { type: 'boolean', nullable: true },
+		isSearchable: { type: 'boolean', nullable: true },
 	},
 	required: ['channelId'],
 } as const;
@@ -128,6 +129,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				...(typeof ps.callEnabled === 'boolean' ? { callEnabled: ps.callEnabled } : {}),
 				...(typeof ps.followApprovalRequired === 'boolean' ? { followApprovalRequired: ps.followApprovalRequired } : {}),
 				...(typeof ps.notesFollowersOnly === 'boolean' ? { notesFollowersOnly: ps.notesFollowersOnly } : {}),
+				...(typeof ps.isSearchable === 'boolean' ? { isSearchable: ps.isSearchable } : {}),
 			});
 
 			return await this.channelEntityService.pack(channel.id, me);

@@ -2374,6 +2374,8 @@ _channel:
   notesFollowersOnly: "チャンネルのノートをチャンネルをフォロー中のユーザーのみに表示する"
   notesFollowersOnlyDescription: "オンにすると、フォローしていないユーザーにはこのチャンネルのノートやプロフィールのノートが表示されません。"
   notesFollowersOnlyNotice: "このチャンネルのノートは、フォロー中のユーザーのみ閲覧できます。"
+  searchable: "チャンネルを見つけやすくする"
+  searchableDescription: "オフにすると検索やトレンドにチャンネルが載らなくなります。"
   followRequest: "フォローリクエスト"
   followRequested: "リクエスト中"
   followRequestSent: "フォローリクエストを送信しました。チャンネルの管理者が承認するまでお待ちください。"

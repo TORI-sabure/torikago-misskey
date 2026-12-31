@@ -46,6 +46,7 @@ export function channel(id = 'somechannelid', name = 'Some Channel', bannerUrl: 
 		callAvailable: true,
 		followApprovalRequired: false,
 		notesFollowersOnly: false,
+		isSearchable: true,
 	};
 }
 

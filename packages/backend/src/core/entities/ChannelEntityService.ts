@@ -143,6 +143,7 @@ export class ChannelEntityService {
 			callEnabled: channel.callEnabled,
 			followApprovalRequired: channel.followApprovalRequired,
 			notesFollowersOnly: channel.notesFollowersOnly,
+			isSearchable: channel.isSearchable,
 			callAvailable: isChannelCallAvailable(await this.metaService.fetch(), channel),
 
 			...(me ? {

@@ -123,6 +123,12 @@ export class MiChannel {
 	})
 	public notesFollowersOnly: boolean;
 
+	/** 検索とトレンドにチャンネルを載せるか (オフでもチャンネルへの直接のアクセスは可能) */
+	@Column('boolean', {
+		default: true,
+	})
+	public isSearchable: boolean;
+
 	/** チャンネルからブロックされたユーザー (チャンネルを閲覧・投稿・参加できない) */
 	@Column('varchar', {
 		length: 1024, array: true, default: '{}',

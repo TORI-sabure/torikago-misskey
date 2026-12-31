@@ -43,6 +43,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<template #label>{{ i18n.ts._channel.notesFollowersOnly }}</template>
 				<template #caption>{{ i18n.ts._channel.notesFollowersOnlyDescription }}</template>
 			</MkSwitch>
+			<MkSwitch v-model="isSearchable">
+				<template #label>{{ i18n.ts._channel.searchable }}</template>
+				<template #caption>{{ i18n.ts._channel.searchableDescription }}</template>
+			</MkSwitch>
 			<MkInfo v-if="channel && callEnabled && !channel.callAvailable" warn>{{ i18n.ts._channel.callDisabledByServer }}</MkInfo>
 
 			<div>
@@ -139,6 +143,7 @@ const callEnabled = ref(true);
 const callFollowersOnly = ref(true);
 const followApprovalRequired = ref(false);
 const notesFollowersOnly = ref(false);
+const isSearchable = ref(true);
 const pinnedNoteIds = ref<Misskey.entities.Note['id'][]>([]);
 
 watch(() => bannerId.value, async () => {
@@ -170,6 +175,7 @@ async function fetchChannel() {
 	callFollowersOnly.value = result.callFollowersOnly;
 	followApprovalRequired.value = result.followApprovalRequired;
 	notesFollowersOnly.value = result.notesFollowersOnly;
+	isSearchable.value = result.isSearchable;
 
 	channel.value = result;
 	loadBlacklist();
@@ -226,6 +232,7 @@ function save() {
 		callFollowersOnly: callFollowersOnly.value,
 		followApprovalRequired: followApprovalRequired.value,
 		notesFollowersOnly: notesFollowersOnly.value,
+		isSearchable: isSearchable.value,
 	} satisfies Misskey.entities.ChannelsCreateRequest;
 
 	if (props.channelId != null) {

@@ -58,6 +58,7 @@ export const paramDef = {
 		callEnabled: { type: 'boolean', nullable: true },
 		followApprovalRequired: { type: 'boolean', nullable: true },
 		notesFollowersOnly: { type: 'boolean', nullable: true },
+		isSearchable: { type: 'boolean', nullable: true },
 	},
 	required: ['name'],
 } as const;
@@ -101,6 +102,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				callEnabled: ps.callEnabled ?? true,
 				followApprovalRequired: ps.followApprovalRequired ?? false,
 				notesFollowersOnly: ps.notesFollowersOnly ?? false,
+				isSearchable: ps.isSearchable ?? true,
 			} as MiChannel);
 
 			// 管理者は作成と同時にフォロー (参加) 状態にする。フォロー承認制でも管理者は承認不要

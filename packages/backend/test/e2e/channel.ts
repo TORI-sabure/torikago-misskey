@@ -163,4 +163,16 @@ describe('Channel', () => {
 			assert.strictEqual(castAsError(again.body as any).error.code, 'BLACKLISTED');
 		});
 	});
+
+	describe('Searchable', () => {
+		test('見つけやすくしないチャンネルは、検索に出ない', async () => {
+			const owner = await signup({ username: 'searchable_owner' });
+			const created = await api('channels/create', { name: 'hidden-search-channel', isSearchable: false }, owner);
+			const channelId = created.body.id;
+
+			const res = await api('channels/search', { query: 'hidden-search-channel' }, owner);
+			assert.strictEqual(res.status, 200);
+			assert.strictEqual(res.body.some((x: any) => x.id === channelId), false);
+		});
+	});
 });

@@ -1625,7 +1625,7 @@ declare module '../api.js' {
     /**
      * No description provided.
      * 
-     * **Credential required**: *Yes* / **Permission**: *read:channels*
+     * **Credential required**: *No*
      */
     request<E extends 'channels/followers', P extends Endpoints[E]['req']>(
       endpoint: E,

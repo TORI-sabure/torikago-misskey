@@ -426,7 +426,7 @@ const headerTabs = computed(() => notesHidden.value ? [{
 	key: 'search',
 	title: i18n.ts.search,
 	icon: 'ti ti-search',
-}, ...(isOwner.value && channel.value?.followApprovalRequired ? [{
+}, ...(channel.value?.followApprovalRequired ? [{
 	key: 'followers',
 	title: i18n.ts.followers,
 	icon: 'ti ti-users',

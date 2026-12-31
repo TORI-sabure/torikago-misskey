@@ -9070,6 +9070,14 @@ export interface Locale extends ILocale {
          */
         "notesFollowersOnlyNotice": string;
         /**
+         * チャンネルを見つけやすくする
+         */
+        "searchable": string;
+        /**
+         * オフにすると検索やトレンドにチャンネルが載らなくなります。
+         */
+        "searchableDescription": string;
+        /**
          * フォローリクエスト
          */
         "followRequest": string;

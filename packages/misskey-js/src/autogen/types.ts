@@ -1334,7 +1334,7 @@ export type paths = {
          * channels/followers
          * @description No description provided.
          *
-         *     **Credential required**: *Yes* / **Permission**: *read:channels*
+         *     **Credential required**: *No*
          */
         post: operations['channels___followers'];
     };
@@ -5321,6 +5321,7 @@ export type components = {
             callEnabled: boolean;
             followApprovalRequired: boolean;
             notesFollowersOnly: boolean;
+            isSearchable: boolean;
             callAvailable: boolean;
             isFollowing?: boolean;
             isFollowRequested?: boolean;
@@ -16067,6 +16068,7 @@ export interface operations {
                     callEnabled?: boolean | null;
                     followApprovalRequired?: boolean | null;
                     notesFollowersOnly?: boolean | null;
+                    isSearchable?: boolean | null;
                 };
             };
         };
@@ -17418,6 +17420,7 @@ export interface operations {
                     callEnabled?: boolean | null;
                     followApprovalRequired?: boolean | null;
                     notesFollowersOnly?: boolean | null;
+                    isSearchable?: boolean | null;
                 };
             };
         };

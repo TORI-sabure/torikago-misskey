@@ -93,6 +93,10 @@ export const packedChannelSchema = {
 			type: 'boolean',
 			optional: false, nullable: false,
 		},
+		isSearchable: {
+			type: 'boolean',
+			optional: false, nullable: false,
+		},
 		callAvailable: {
 			type: 'boolean',
 			optional: false, nullable: false,
