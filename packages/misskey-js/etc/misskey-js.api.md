@@ -1044,7 +1044,28 @@ type ChannelsFollowedRequest = operations['channels___followed']['requestBody'][
 type ChannelsFollowedResponse = operations['channels___followed']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
+type ChannelsFollowersRequest = operations['channels___followers']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsFollowersResponse = operations['channels___followers']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
 type ChannelsFollowRequest = operations['channels___follow']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsFollowRequestsAcceptRequest = operations['channels___follow-requests___accept']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsFollowRequestsCancelRequest = operations['channels___follow-requests___cancel']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsFollowRequestsListRequest = operations['channels___follow-requests___list']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsFollowRequestsListResponse = operations['channels___follow-requests___list']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ChannelsFollowRequestsRejectRequest = operations['channels___follow-requests___reject']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
 type ChannelsMuteCreateRequest = operations['channels___mute___create']['requestBody']['content']['application/json'];
@@ -1819,8 +1840,15 @@ declare namespace entities {
         ChannelsFavoriteRequest,
         ChannelsFeaturedResponse,
         ChannelsFollowRequest,
+        ChannelsFollowRequestsAcceptRequest,
+        ChannelsFollowRequestsCancelRequest,
+        ChannelsFollowRequestsListRequest,
+        ChannelsFollowRequestsListResponse,
+        ChannelsFollowRequestsRejectRequest,
         ChannelsFollowedRequest,
         ChannelsFollowedResponse,
+        ChannelsFollowersRequest,
+        ChannelsFollowersResponse,
         ChannelsMuteCreateRequest,
         ChannelsMuteDeleteRequest,
         ChannelsMuteListResponse,
@@ -3274,7 +3302,7 @@ type Notification_2 = components['schemas']['Notification'];
 type NotificationsCreateRequest = operations['notifications___create']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
-export const notificationTypes: readonly ["note", "follow", "mention", "reply", "renote", "quote", "reaction", "pollEnded", "scheduledNotePosted", "scheduledNotePostFailed", "receiveFollowRequest", "followRequestAccepted", "app", "roleAssigned", "chatRoomInvitationReceived", "channelCall", "achievementEarned", "exportCompleted", "test", "login", "createToken"];
+export const notificationTypes: readonly ["note", "follow", "mention", "reply", "renote", "quote", "reaction", "pollEnded", "scheduledNotePosted", "scheduledNotePostFailed", "receiveFollowRequest", "followRequestAccepted", "app", "roleAssigned", "chatRoomInvitationReceived", "receiveChannelFollowRequest", "channelCall", "achievementEarned", "exportCompleted", "test", "login", "createToken"];
 
 // @public (undocumented)
 export function nyaize(text: string): string;

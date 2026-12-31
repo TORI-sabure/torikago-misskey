@@ -11417,6 +11417,10 @@ export interface Locale extends ILocale {
              */
             "followRequestAccepted": string;
             /**
+             * チャンネルへのフォローリクエストがあった
+             */
+            "receiveChannelFollowRequest": string;
+            /**
              * ロールが付与された
              */
             "roleAssigned": string;
