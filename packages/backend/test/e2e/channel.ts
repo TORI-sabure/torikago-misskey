@@ -199,4 +199,16 @@ describe('Channel', () => {
 			assert.strictEqual(list.body.length, 0);
 		});
 	});
+
+	describe('Unfollow by owner', () => {
+		test('チャンネル管理者はフォロー解除できない', async () => {
+			const owner = await signup({ username: 'owner_unfollow' });
+			const created = await api('channels/create', { name: 'owner-unfollow-channel' }, owner);
+			const channelId = created.body.id;
+
+			const res = await api('channels/unfollow', { channelId }, owner);
+			assert.strictEqual(res.status, 400);
+			assert.strictEqual(castAsError(res.body as any).error.code, 'OWNER_CANNOT_UNFOLLOW');
+		});
+	});
 });

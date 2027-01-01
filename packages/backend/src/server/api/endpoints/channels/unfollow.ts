@@ -25,6 +25,11 @@ export const meta = {
 			code: 'NO_SUCH_CHANNEL',
 			id: '19959ee9-0153-4c51-bbd9-a98c49dc59d6',
 		},
+		ownerCannotUnfollow: {
+			message: 'The channel owner cannot unfollow the channel.',
+			code: 'OWNER_CANNOT_UNFOLLOW',
+			id: 'effd2069-f0e0-4974-8dd1-733c450e3917',
+		},
 	},
 } as const;
 
@@ -50,6 +55,9 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 			if (channel == null) {
 				throw new ApiError(meta.errors.noSuchChannel);
+			}
+			if (channel.userId === me.id) {
+				throw new ApiError(meta.errors.ownerCannotUnfollow);
 			}
 
 			await this.channelFollowingService.unfollow(me, channel);

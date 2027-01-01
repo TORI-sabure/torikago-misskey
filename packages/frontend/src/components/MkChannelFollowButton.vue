@@ -5,6 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <template>
 <button
+	v-if="!isOwner"
 	class="_button"
 	:class="[$style.root, { [$style.wait]: wait, [$style.active]: isFollowing, [$style.full]: full }]"
 	:disabled="wait"
@@ -31,10 +32,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import * as Misskey from 'misskey-js';
 import { misskeyApi } from '@/utility/misskey-api.js';
 import { i18n } from '@/i18n.js';
+import { $i } from '@/i.js';
 
 const props = withDefaults(defineProps<{
 	channel: Misskey.entities.Channel;
@@ -51,6 +53,8 @@ const emit = defineEmits<{
 }>();
 
 const isFollowing = ref(props.channel.isFollowing);
+// チャンネル管理者はフォロー・フォロー解除のボタンを表示しない
+const isOwner = computed(() => $i != null && props.channel.userId === $i.id);
 // フォロー承認制のチャンネルで、管理者の承認を待っているかどうか
 const isRequested = ref(props.channel.isFollowRequested ?? false);
 const wait = ref(false);
