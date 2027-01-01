@@ -1334,7 +1334,7 @@ export type paths = {
          * channels/followers
          * @description No description provided.
          *
-         *     **Credential required**: *No*
+         *     **Credential required**: *No* / **Permission**: *read:channels*
          */
         post: operations['channels___followers'];
     };
@@ -4548,6 +4548,15 @@ export type components = {
                     /** Format: misskey:id */
                     userListId: string;
                 };
+                channelFollowRequestAccepted?: {
+                    /** @enum {string} */
+                    type: 'all' | 'following' | 'follower' | 'mutualFollow' | 'followingOrFollower' | 'never';
+                } | {
+                    /** @enum {string} */
+                    type: 'list';
+                    /** Format: misskey:id */
+                    userListId: string;
+                };
                 channelCall?: {
                     /** @enum {string} */
                     type: 'all' | 'following' | 'follower' | 'mutualFollow' | 'followingOrFollower' | 'never';
@@ -5009,10 +5018,7 @@ export type components = {
             /** Format: date-time */
             createdAt: string;
             /** @enum {string} */
-            type: 'receiveChannelFollowRequest';
-            user: components['schemas']['UserLite'];
-            /** Format: id */
-            userId: string;
+            type: 'channelFollowRequestAccepted';
             /** Format: id */
             channelId: string;
         } | {
@@ -5021,7 +5027,10 @@ export type components = {
             /** Format: date-time */
             createdAt: string;
             /** @enum {string} */
-            type: 'channelFollowRequestAccepted';
+            type: 'receiveChannelFollowRequest';
+            user: components['schemas']['UserLite'];
+            /** Format: id */
+            userId: string;
             /** Format: id */
             channelId: string;
         } | {
@@ -12556,6 +12565,15 @@ export interface operations {
                                 userListId: string;
                             };
                             receiveChannelFollowRequest?: {
+                                /** @enum {string} */
+                                type: 'all' | 'following' | 'follower' | 'mutualFollow' | 'followingOrFollower' | 'never';
+                            } | {
+                                /** @enum {string} */
+                                type: 'list';
+                                /** Format: misskey:id */
+                                userListId: string;
+                            };
+                            channelFollowRequestAccepted?: {
                                 /** @enum {string} */
                                 type: 'all' | 'following' | 'follower' | 'mutualFollow' | 'followingOrFollower' | 'never';
                             } | {
@@ -29752,6 +29770,15 @@ export interface operations {
                             userListId: string;
                         };
                         receiveChannelFollowRequest?: {
+                            /** @enum {string} */
+                            type: 'all' | 'following' | 'follower' | 'mutualFollow' | 'followingOrFollower' | 'never';
+                        } | {
+                            /** @enum {string} */
+                            type: 'list';
+                            /** Format: misskey:id */
+                            userListId: string;
+                        };
+                        channelFollowRequestAccepted?: {
                             /** @enum {string} */
                             type: 'all' | 'following' | 'follower' | 'mutualFollow' | 'followingOrFollower' | 'never';
                         } | {

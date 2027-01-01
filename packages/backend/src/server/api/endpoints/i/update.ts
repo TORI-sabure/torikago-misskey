@@ -236,6 +236,7 @@ export const paramDef = {
 				chatRoomInvitationReceived: notificationRecieveConfig,
 				achievementEarned: notificationRecieveConfig,
 				receiveChannelFollowRequest: notificationRecieveConfig,
+				channelFollowRequestAccepted: notificationRecieveConfig,
 				channelCall: notificationRecieveConfig,
 				app: notificationRecieveConfig,
 				test: notificationRecieveConfig,
