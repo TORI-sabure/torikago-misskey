@@ -177,7 +177,7 @@ describe('Channel', () => {
 	});
 
 	describe('Follow approval with user block', () => {
-		test('チャンネル管理者がユーザーブロックしている相手はフォローリクエストできない', async () => {
+		test('チャンネル管理者がユーザーブロックしている相手には、申請済みに見えるが申請は作られない', async () => {
 			const owner = await signup({ username: 'ublk_owner' });
 			const requester = await signup({ username: 'ublk_req' });
 			const created = await api('channels/create', { name: 'user-block-approval', followApprovalRequired: true }, owner);
@@ -187,8 +187,11 @@ describe('Channel', () => {
 			assert.strictEqual(blocked.status, 200);
 
 			const res = await api('channels/follow', { channelId }, requester);
-			assert.strictEqual(res.status, 400);
-			assert.strictEqual(castAsError(res.body as any).error.code, 'BLACKLISTED');
+			assert.strictEqual(res.status, 204);
+
+			const shown = await api('channels/show', { channelId }, requester);
+			assert.strictEqual(shown.status, 200);
+			assert.strictEqual(shown.body.isFollowRequested, true);
 
 			const list = await api('channels/follow-requests/list', { channelId }, owner);
 			assert.strictEqual(list.body.length, 0);

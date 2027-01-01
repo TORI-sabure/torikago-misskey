@@ -8,7 +8,7 @@ import { In } from 'typeorm';
 import { DI } from '@/di-symbols.js';
 import type {
 	ChannelFavoritesRepository,
-	ChannelFollowingsRepository, ChannelFollowRequestsRepository, ChannelMutingRepository,
+	ChannelFollowingsRepository, ChannelFollowRequestsRepository, ChannelMutingRepository, BlockingsRepository,
 	ChannelsRepository,
 	DriveFilesRepository,
 	MiDriveFile,
@@ -52,6 +52,8 @@ export class ChannelEntityService {
 		private metaService: MetaService,
 		@Inject(DI.channelFollowRequestsRepository)
 		private channelFollowRequestsRepository: ChannelFollowRequestsRepository,
+		@Inject(DI.blockingsRepository)
+		private blockingsRepository: BlockingsRepository,
 	) {
 	}
 
@@ -95,6 +97,11 @@ export class ChannelEntityService {
 						channelId: channel.id,
 					},
 				});
+				// ブロックされた相手には、申請済みの表示を見せる (実際の申請は作らない)
+				if (!isFollowRequested && me.id !== channel.userId && (channel.blacklistedUserIds.includes(me.id) || (channel.userId != null
+					&& await this.blockingsRepository.exists({ where: { blockerId: channel.userId, blockeeId: me.id } })))) {
+					isFollowRequested = true;
+				}
 			}
 
 			isFavorited = opts?.favorites?.has(channel.id) ?? await this.channelFavoritesRepository.exists({

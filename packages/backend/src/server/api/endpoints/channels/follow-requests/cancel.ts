@@ -54,9 +54,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			}
 
 			const request = await this.channelFollowRequestsRepository.findOneBy({ channelId: channel.id, followerId: me.id });
-			if (request == null) {
-				throw new ApiError(meta.errors.noSuchRequest);
-			}
+			if (request == null) return;
 			await this.channelFollowRequestsRepository.delete(request.id);
 		});
 	}

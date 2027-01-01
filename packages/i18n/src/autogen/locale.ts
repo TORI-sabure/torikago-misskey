@@ -301,11 +301,11 @@ export interface Locale extends ILocale {
      */
     "receiveFollowRequest": string;
     /**
-     * チャンネルへのフォローリクエストがありました
+     * チャンネルへのフォロー申請がありました
      */
     "receiveChannelFollowRequest": string;
     /**
-     * チャンネルへのフォローリクエストが承認されました
+     * チャンネルへのフォロー申請が承認されました
      */
     "channelFollowRequestAccepted": string;
     /**
@@ -9082,31 +9082,31 @@ export interface Locale extends ILocale {
          */
         "searchableDescription": string;
         /**
-         * フォローリクエスト
+         * フォロー申請
          */
         "followRequest": string;
         /**
-         * リクエスト中
+         * フォロー許可待ち
          */
         "followRequested": string;
         /**
-         * フォローリクエストを送信しました。チャンネルの管理者が承認するまでお待ちください。
+         * フォロー申請を送信しました。チャンネルの管理者が承認するまでお待ちください。
          */
         "followRequestSent": string;
         /**
-         * フォローリクエスト
+         * フォロー申請
          */
         "followRequests": string;
         /**
-         * チャンネルへのフォローリクエストを承認または拒否できます。
+         * チャンネルへのフォロー申請を承認または拒否できます。
          */
         "followRequestsDescription": string;
         /**
-         * フォローリクエストはありません
+         * フォロー申請はありません
          */
         "noFollowRequests": string;
         /**
-         * フォローリクエストを見る
+         * フォロー申請を見る
          */
         "openFollowRequests": string;
         /**
@@ -11429,11 +11429,11 @@ export interface Locale extends ILocale {
              */
             "followRequestAccepted": string;
             /**
-             * チャンネルへのフォローリクエストがあった
+             * チャンネルへのフォロー申請があった
              */
             "receiveChannelFollowRequest": string;
             /**
-             * チャンネルへのフォローリクエストが承認された
+             * チャンネルへのフォロー申請が承認された
              */
             "channelFollowRequestAccepted": string;
             /**

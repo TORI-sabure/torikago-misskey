@@ -78,17 +78,20 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			if (channel == null) {
 				throw new ApiError(meta.errors.noSuchChannel);
 			}
-			// ブロック (ブラックリスト) されたユーザーはフォローもフォローリクエストもできない。そのため管理者には通知されない
-			if (channel.blacklistedUserIds.includes(me.id)) {
+			// ブロックされた相手の扱い:
+			// - フォロー承認制のチャンネルでは、申請が届いたように見せる (申請は作らず、管理者にも通知しない)
+			// - それ以外のチャンネルではフォローできない
+			const blacklisted = channel.blacklistedUserIds.includes(me.id);
+			const approvalRequired = channel.followApprovalRequired && channel.userId !== me.id;
+			const ownerBlocked = approvalRequired && channel.userId != null
+				&& await this.blockingsRepository.exists({ where: { blockerId: channel.userId, blockeeId: me.id } });
+			if (blacklisted || ownerBlocked) {
+				if (approvalRequired) return;
 				throw new ApiError(meta.errors.blacklisted);
 			}
 
 			// フォロー承認制のチャンネルは、フォローの代わりにフォローリクエストを作り、管理者に通知する (管理者自身は承認不要)
 			if (channel.followApprovalRequired && channel.userId !== me.id) {
-				// チャンネル管理者がユーザーブロックしている相手からのフォローリクエストは、作成も通知もしない
-				if (channel.userId != null && await this.blockingsRepository.exists({ where: { blockerId: channel.userId, blockeeId: me.id } })) {
-					throw new ApiError(meta.errors.blacklisted);
-				}
 				if (await this.channelFollowingsRepository.exists({ where: { followerId: me.id, followeeId: channel.id } })) {
 					throw new ApiError(meta.errors.alreadyFollowing);
 				}
