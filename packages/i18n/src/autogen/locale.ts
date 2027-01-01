@@ -305,7 +305,7 @@ export interface Locale extends ILocale {
      */
     "receiveChannelFollowRequest": string;
     /**
-     * チャンネルへのフォローが承諾されました
+     * チャンネルへのフォロー申請が承認されました
      */
     "channelFollowRequestAccepted": string;
     /**
@@ -11433,7 +11433,7 @@ export interface Locale extends ILocale {
              */
             "receiveChannelFollowRequest": string;
             /**
-             * チャンネルへのフォローが承諾された
+             * チャンネルへのフォロー申請が承認された
              */
             "channelFollowRequestAccepted": string;
             /**
