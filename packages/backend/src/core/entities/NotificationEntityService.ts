@@ -158,6 +158,13 @@ export class NotificationEntityService implements OnModuleInit {
 		}
 		//#endregion
 
+		const needsChannel = notification.type === 'receiveChannelFollowRequest' || notification.type === 'channelFollowRequestAccepted';
+		const channelLite = needsChannel ? await this.channelsRepository.findOne({ where: { id: notification.channelId }, select: { id: true, name: true } }) : undefined;
+		// if the channel has been deleted, don't show this notification
+		if (needsChannel && !channelLite) {
+			return null;
+		}
+
 		const needsRole = notification.type === 'roleAssigned';
 		const role = needsRole ? await this.roleEntityService.pack(notification.roleId) : undefined;
 		// if the role has been deleted, don't show this notification
@@ -196,6 +203,9 @@ export class NotificationEntityService implements OnModuleInit {
 			} : {}),
 			...(notification.type === 'channelCall' || notification.type === 'receiveChannelFollowRequest' || notification.type === 'channelFollowRequestAccepted' ? {
 				channelId: notification.channelId,
+			} : {}),
+			...(channelLite ? {
+				channel: { id: channelLite.id, name: channelLite.name },
 			} : {}),
 			...(notification.type === 'exportCompleted' ? {
 				exportedEntity: notification.exportedEntity,

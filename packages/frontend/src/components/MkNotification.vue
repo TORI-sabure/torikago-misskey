@@ -38,7 +38,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		>
 			<i v-if="notification.type === 'follow'" class="ti ti-plus"></i>
 			<i v-else-if="notification.type === 'receiveFollowRequest'" class="ti ti-clock"></i>
-			<i v-else-if="notification.type === 'receiveChannelFollowRequest'" class="ti ti-user-plus"></i>
+			<i v-else-if="notification.type === 'receiveChannelFollowRequest'" class="ti ti-device-tv"></i>
 			<i v-else-if="notification.type === 'channelFollowRequestAccepted'" class="ti ti-check"></i>
 			<i v-else-if="notification.type === 'followRequestAccepted'" class="ti ti-check"></i>
 			<i v-else-if="notification.type === 'renote'" class="ti ti-repeat"></i>
@@ -158,13 +158,16 @@ SPDX-License-Identifier: AGPL-3.0-only
 				</div>
 			</template>
 			<template v-else-if="notification.type === 'receiveChannelFollowRequest'">
-				<span :class="$style.text" style="opacity: 0.6;">{{ i18n.ts.receiveChannelFollowRequest }}</span>
+				<MkA :class="$style.text" style="opacity: 0.6;" :to="`/channels/${notification.channelId}`">{{ i18n.ts.receiveChannelFollowRequest }}</MkA>
 				<div v-if="full && !channelFollowRequestDone" :class="$style.followRequestCommands">
 					<MkButton :class="$style.followRequestCommandButton" rounded primary @click="acceptChannelFollowRequest()"><i class="ti ti-check"></i> {{ i18n.ts.accept }}</MkButton>
 					<MkButton :class="$style.followRequestCommandButton" rounded danger @click="rejectChannelFollowRequest()"><i class="ti ti-x"></i> {{ i18n.ts.reject }}</MkButton>
 				</div>
 			</template>
-			<MkA v-else-if="notification.type === 'channelFollowRequestAccepted'" :class="$style.text" :to="`/channels/${notification.channelId}`">{{ i18n.ts.channelFollowRequestAccepted }}</MkA>
+			<template v-else-if="notification.type === 'channelFollowRequestAccepted'">
+				<MkA :class="$style.text" :to="`/channels/${notification.channelId}`">{{ notification.channel.name }}</MkA>
+				<div :class="$style.text" style="opacity: 0.6;">{{ i18n.ts.channelFollowRequestAccepted }}</div>
+			</template>
 			<span v-else-if="notification.type === 'test'" :class="$style.text">{{ i18n.ts._notification.notificationWillBeDisplayedLikeThis }}</span>
 			<span v-else-if="notification.type === 'app'" :class="$style.text">
 				<Mfm :text="notification.body" :nowrap="false"/>
@@ -317,8 +320,7 @@ function getActualReactedUsersCount(notification: Misskey.entities.Notification)
 
 .icon_reactionGroup,
 .icon_reactionGroupHeart,
-.icon_renoteGroup,
-.icon_channel {
+.icon_renoteGroup {
 	display: grid;
 	align-items: center;
 	justify-items: center;
@@ -342,6 +344,14 @@ function getActualReactedUsersCount(notification: Misskey.entities.Notification)
 }
 
 .icon_channel {
+	display: grid;
+	align-items: center;
+	justify-items: center;
+	width: 100%;
+	height: 100%;
+	font-size: 15px;
+	border-radius: 100%;
+	color: #fff;
 	background: #86b300;
 }
 
@@ -373,6 +383,11 @@ function getActualReactedUsersCount(notification: Misskey.entities.Notification)
 .t_follow, .t_followRequestAccepted, .t_receiveFollowRequest, .t_receiveChannelFollowRequest, .t_channelFollowRequestAccepted {
 	background: var(--eventFollow);
 	pointer-events: none;
+}
+
+/* 申請の通知の左下も、チャンネルのマーク */
+.t_receiveChannelFollowRequest {
+	background: #86b300;
 }
 
 .t_renote {

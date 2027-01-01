@@ -5021,6 +5021,11 @@ export type components = {
             type: 'channelFollowRequestAccepted';
             /** Format: id */
             channelId: string;
+            channel: {
+                /** Format: id */
+                id: string;
+                name: string;
+            };
         } | {
             /** Format: id */
             id: string;
@@ -5033,6 +5038,11 @@ export type components = {
             userId: string;
             /** Format: id */
             channelId: string;
+            channel: {
+                /** Format: id */
+                id: string;
+                name: string;
+            };
         } | {
             /** Format: id */
             id: string;
