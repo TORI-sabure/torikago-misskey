@@ -342,7 +342,7 @@ function getActualReactedUsersCount(notification: Misskey.entities.Notification)
 }
 
 .icon_channel {
-	background: var(--MI_THEME-accent);
+	background: #4fc3f7;
 }
 
 .icon_app {
