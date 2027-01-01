@@ -143,7 +143,7 @@ describe('Channel', () => {
 			assert.strictEqual(castAsError(afterBan.body as any).error.code, 'NO_SUCH_NOTE');
 		});
 
-		test('フォローリクエスト後にブラックリストに入れると、リクエストは消え、再度のリクエストはできない', async () => {
+		test('フォロー申請後にブラックリストに入れると、申請は消え、再度の申請も作られない', async () => {
 			const owner = await signup({ username: 'bl_appr_owner' });
 			const requester = await signup({ username: 'bl_appr_req' });
 			const created = await api('channels/create', { name: 'blacklist-approval-channel', followApprovalRequired: true }, owner);
@@ -158,9 +158,11 @@ describe('Channel', () => {
 			const list = await api('channels/follow-requests/list', { channelId }, owner);
 			assert.strictEqual(list.body.some((x: any) => x.follower.id === requester.id), false);
 
+			// ブラックリストの相手には、承認制のチャンネルでは申請が届いたように見せるが、申請は作られない
 			const again = await api('channels/follow', { channelId }, requester);
-			assert.strictEqual(again.status, 400);
-			assert.strictEqual(castAsError(again.body as any).error.code, 'BLACKLISTED');
+			assert.strictEqual(again.status, 204);
+			const listAgain = await api('channels/follow-requests/list', { channelId }, owner);
+			assert.strictEqual(listAgain.body.some((x: any) => x.follower.id === requester.id), false);
 		});
 	});
 
