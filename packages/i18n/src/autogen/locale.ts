@@ -305,6 +305,10 @@ export interface Locale extends ILocale {
      */
     "receiveChannelFollowRequest": string;
     /**
+     * チャンネルへのフォローリクエストが承認されました
+     */
+    "channelFollowRequestAccepted": string;
+    /**
      * フォローが承認されました
      */
     "followRequestAccepted": string;
@@ -11428,6 +11432,10 @@ export interface Locale extends ILocale {
              * チャンネルへのフォローリクエストがあった
              */
             "receiveChannelFollowRequest": string;
+            /**
+             * チャンネルへのフォローリクエストが承認された
+             */
+            "channelFollowRequestAccepted": string;
             /**
              * ロールが付与された
              */

@@ -106,6 +106,12 @@ export type MiNotification = {
 	notifierId: MiUser['id'];
 	channelId: MiChannel['id'];
 } | {
+	type: 'channelFollowRequestAccepted';
+	id: string;
+	createdAt: string;
+	notifierId: MiUser['id'];
+	channelId: MiChannel['id'];
+} | {
 	type: 'channelCall';
 	id: string;
 	createdAt: string;

@@ -11,6 +11,7 @@ import { RoleService } from '@/core/RoleService.js';
 import { ChannelFollowingService } from '@/core/ChannelFollowingService.js';
 import { IdentifiableError } from '@/misc/identifiable-error.js';
 import { ApiError } from '@/server/api/error.js';
+import { NotificationService } from '@/core/NotificationService.js';
 
 export const meta = {
 	tags: ['channels'],
@@ -61,6 +62,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 		private roleService: RoleService,
 		private channelFollowingService: ChannelFollowingService,
+		private notificationService: NotificationService,
 	) {
 		super(meta, paramDef, async (ps, me) => {
 			const channel = await this.channelsRepository.findOneBy({ id: ps.channelId });
@@ -87,6 +89,10 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				// 既にフォローしている場合は、リクエストの削除だけで成功扱いにする
 				if (!(e instanceof IdentifiableError) || e.id !== '6e335e39-0203-4418-a936-b3f2dc987845') throw e;
 			}
+
+			this.notificationService.createNotification(follower.id, 'channelFollowRequestAccepted', {
+				channelId: channel.id,
+			}, me.id);
 		});
 	}
 }

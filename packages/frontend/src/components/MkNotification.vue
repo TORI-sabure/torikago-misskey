@@ -19,6 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				[$style.t_followRequestAccepted]: notification.type === 'followRequestAccepted',
 				[$style.t_receiveFollowRequest]: notification.type === 'receiveFollowRequest',
 				[$style.t_receiveChannelFollowRequest]: notification.type === 'receiveChannelFollowRequest',
+				[$style.t_channelFollowRequestAccepted]: notification.type === 'channelFollowRequestAccepted',
 				[$style.t_renote]: notification.type === 'renote',
 				[$style.t_reply]: notification.type === 'reply',
 				[$style.t_mention]: notification.type === 'mention',
@@ -37,6 +38,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<i v-if="notification.type === 'follow'" class="ti ti-plus"></i>
 			<i v-else-if="notification.type === 'receiveFollowRequest'" class="ti ti-clock"></i>
 			<i v-else-if="notification.type === 'receiveChannelFollowRequest'" class="ti ti-user-plus"></i>
+			<i v-else-if="notification.type === 'channelFollowRequestAccepted'" class="ti ti-check"></i>
 			<i v-else-if="notification.type === 'followRequestAccepted'" class="ti ti-check"></i>
 			<i v-else-if="notification.type === 'renote'" class="ti ti-repeat"></i>
 			<i v-else-if="notification.type === 'reply'" class="ti ti-arrow-back-up"></i>
@@ -161,6 +163,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 					<MkButton :class="$style.followRequestCommandButton" rounded danger @click="rejectChannelFollowRequest()"><i class="ti ti-x"></i> {{ i18n.ts.reject }}</MkButton>
 				</div>
 			</template>
+			<span v-else-if="notification.type === 'channelFollowRequestAccepted'" :class="$style.text" style="opacity: 0.6;">{{ i18n.ts.channelFollowRequestAccepted }}</span>
 			<span v-else-if="notification.type === 'test'" :class="$style.text">{{ i18n.ts._notification.notificationWillBeDisplayedLikeThis }}</span>
 			<span v-else-if="notification.type === 'app'" :class="$style.text">
 				<Mfm :text="notification.body" :nowrap="false"/>
@@ -361,7 +364,7 @@ function getActualReactedUsersCount(notification: Misskey.entities.Notification)
 	}
 }
 
-.t_follow, .t_followRequestAccepted, .t_receiveFollowRequest, .t_receiveChannelFollowRequest {
+.t_follow, .t_followRequestAccepted, .t_receiveFollowRequest, .t_receiveChannelFollowRequest, .t_channelFollowRequestAccepted {
 	background: var(--eventFollow);
 	pointer-events: none;
 }

@@ -175,4 +175,23 @@ describe('Channel', () => {
 			assert.strictEqual(res.body.some((x: any) => x.id === channelId), false);
 		});
 	});
+
+	describe('Follow approval with user block', () => {
+		test('チャンネル管理者がユーザーブロックしている相手はフォローリクエストできない', async () => {
+			const owner = await signup({ username: 'ublk_owner' });
+			const requester = await signup({ username: 'ublk_req' });
+			const created = await api('channels/create', { name: 'user-block-approval', followApprovalRequired: true }, owner);
+			const channelId = created.body.id;
+
+			const blocked = await api('blocking/create', { userId: requester.id }, owner);
+			assert.strictEqual(blocked.status, 200);
+
+			const res = await api('channels/follow', { channelId }, requester);
+			assert.strictEqual(res.status, 400);
+			assert.strictEqual(castAsError(res.body as any).error.code, 'BLACKLISTED');
+
+			const list = await api('channels/follow-requests/list', { channelId }, owner);
+			assert.strictEqual(list.body.length, 0);
+		});
+	});
 });

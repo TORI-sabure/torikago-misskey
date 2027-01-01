@@ -33,6 +33,7 @@ export const notificationTypes = [
 	'roleAssigned',
 	'chatRoomInvitationReceived',
 	'receiveChannelFollowRequest',
+	'channelFollowRequestAccepted',
 	'channelCall',
 	'achievementEarned',
 	'exportCompleted',

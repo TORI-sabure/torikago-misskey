@@ -5,7 +5,7 @@
 
 import { Inject, Injectable } from '@nestjs/common';
 import { Endpoint } from '@/server/api/endpoint-base.js';
-import type { ChannelFollowingsRepository, ChannelFollowRequestsRepository, ChannelsRepository } from '@/models/_.js';
+import type { BlockingsRepository, ChannelFollowingsRepository, ChannelFollowRequestsRepository, ChannelsRepository } from '@/models/_.js';
 import { DI } from '@/di-symbols.js';
 import { ChannelFollowingService } from '@/core/ChannelFollowingService.js';
 import { IdService } from '@/core/IdService.js';
@@ -63,6 +63,9 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		@Inject(DI.channelFollowRequestsRepository)
 		private channelFollowRequestsRepository: ChannelFollowRequestsRepository,
 
+		@Inject(DI.blockingsRepository)
+		private blockingsRepository: BlockingsRepository,
+
 		private channelFollowingService: ChannelFollowingService,
 		private notificationService: NotificationService,
 		private idService: IdService,
@@ -82,6 +85,10 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 			// フォロー承認制のチャンネルは、フォローの代わりにフォローリクエストを作り、管理者に通知する (管理者自身は承認不要)
 			if (channel.followApprovalRequired && channel.userId !== me.id) {
+				// チャンネル管理者がユーザーブロックしている相手からのフォローリクエストは、作成も通知もしない
+				if (channel.userId != null && await this.blockingsRepository.exists({ where: { blockerId: channel.userId, blockeeId: me.id } })) {
+					throw new ApiError(meta.errors.blacklisted);
+				}
 				if (await this.channelFollowingsRepository.exists({ where: { followerId: me.id, followeeId: channel.id } })) {
 					throw new ApiError(meta.errors.alreadyFollowing);
 				}
