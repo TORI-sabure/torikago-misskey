@@ -11,6 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<div v-else-if="notification.type === 'reaction:grouped' && notification.note.reactionAcceptance === 'likeOnly'" :class="[$style.icon, $style.icon_reactionGroupHeart]"><i class="ti ti-heart" style="line-height: 1;"></i></div>
 		<div v-else-if="notification.type === 'reaction:grouped'" :class="[$style.icon, $style.icon_reactionGroup]"><i class="ti ti-plus" style="line-height: 1;"></i></div>
 		<div v-else-if="notification.type === 'renote:grouped'" :class="[$style.icon, $style.icon_renoteGroup]"><i class="ti ti-repeat" style="line-height: 1;"></i></div>
+		<div v-else-if="notification.type === 'channelFollowRequestAccepted'" :class="[$style.icon, $style.icon_channel]"><i class="ti ti-device-tv" style="line-height: 1;"></i></div>
 		<MkAvatar v-else-if="'user' in notification" :class="$style.icon" :user="notification.user" link preview/>
 		<img v-else-if="'icon' in notification && notification.icon != null" :class="[$style.icon, $style.icon_app]" :src="notification.icon" alt=""/>
 		<div
@@ -163,7 +164,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 					<MkButton :class="$style.followRequestCommandButton" rounded danger @click="rejectChannelFollowRequest()"><i class="ti ti-x"></i> {{ i18n.ts.reject }}</MkButton>
 				</div>
 			</template>
-			<span v-else-if="notification.type === 'channelFollowRequestAccepted'" :class="$style.text" style="opacity: 0.6;">{{ i18n.ts.channelFollowRequestAccepted }}</span>
+			<MkA v-else-if="notification.type === 'channelFollowRequestAccepted'" :class="$style.text" :to="`/channels/${notification.channelId}`">{{ i18n.ts.channelFollowRequestAccepted }}</MkA>
 			<span v-else-if="notification.type === 'test'" :class="$style.text">{{ i18n.ts._notification.notificationWillBeDisplayedLikeThis }}</span>
 			<span v-else-if="notification.type === 'app'" :class="$style.text">
 				<Mfm :text="notification.body" :nowrap="false"/>
@@ -316,7 +317,8 @@ function getActualReactedUsersCount(notification: Misskey.entities.Notification)
 
 .icon_reactionGroup,
 .icon_reactionGroupHeart,
-.icon_renoteGroup {
+.icon_renoteGroup,
+.icon_channel {
 	display: grid;
 	align-items: center;
 	justify-items: center;
@@ -337,6 +339,10 @@ function getActualReactedUsersCount(notification: Misskey.entities.Notification)
 
 .icon_renoteGroup {
 	background: var(--eventRenote);
+}
+
+.icon_channel {
+	background: var(--accent);
 }
 
 .icon_app {
