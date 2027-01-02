@@ -119,6 +119,9 @@ const defaults: Settings = {
 const recommendationCacheVersion = 'v27';
 const previousRecommendationCacheVersion = 'v18';
 
+// アンテナ由来の枠を混ぜるスナップショットの割合 (0〜1)。残りのスナップショットでは混ぜない。
+const ANTENNA_MIX_CHANCE = 0.3;
+
 // How many of the reader's active antennas feed the recommendation, and how many of each antenna's
 // newest notes are looked at per request. Antenna timelines are Redis lists capped at 200 entries.
 const ANTENNA_SOURCE_MAX_ANTENNAS = 8;
@@ -208,6 +211,9 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			const allowedUserIds = this.serverSettings.recommendedTimelineAllowedUserIds ?? [];
 			if (allowedUserIds.length > 0 && !allowedUserIds.includes(me.id)) throw new ApiError(meta.errors.notAllowed);
 			const settings = this.settings();
+			// アンテナ由来の枠は毎回混ぜず、スナップショットごとに確率で混ぜるかを決める。
+			// 同じスナップショット内のページ送りでは結果が変わらないよう、ID で決定する。
+			if (this.seededRandom(`${me.id}:${ps.snapshotId}:antenna-gate`) >= ANTENNA_MIX_CHANCE) settings.antennaPercent = 0;
 			// A request may inspect several candidate windows. The seen history can hold up to
 			// seenLimit entries, so it is queried lazily for just the IDs being considered
 			// instead of being downloaded in full on every request.

@@ -231,7 +231,8 @@ export function selectBySource<T extends SelectableItem>(
 	for (const enforceServerCap of [true, false]) {
 		for (let i = out.length; i < settings.resultLimit; i++) {
 			const wanted = [...percentages].sort((a, b) => ((out.filter(item => item.source === a[0]).length + 1) / Math.max(a[1], 1)) - ((out.filter(item => item.source === b[0]).length + 1) / Math.max(b[1], 1)))[0]![0];
-			const sources = [wanted, ...percentages.map(x => x[0]).filter(source => source !== wanted)];
+			const sources = [wanted, ...percentages.map(x => x[0]).filter(source => source !== wanted && source !== 'antenna' && source !== 'userList')];
+			// アンテナ・リストは割合で選んだときだけ使う。他の候補が尽きた穴埋めに回すと、低い割合でもほぼ毎回混ざる。
 			let picked: T | undefined;
 			for (const source of sources) {
 				const list = bySource.get(source) ?? [];
