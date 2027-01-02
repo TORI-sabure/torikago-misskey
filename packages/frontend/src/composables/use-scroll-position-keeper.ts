@@ -11,6 +11,15 @@ import type { Ref } from 'vue';
 
 // TODO: data-scroll-anchor がひとつも存在しない場合、または手動で useAnchor みたいなフラグをfalseで呼ばれた場合、単純にスクロール位置を使用する処理にフォールバックするようにする
 
+// 子コンポーネントが自前でスクロール位置を復元している間は、こちらの復元と競合してずれるため動かさない
+let selfRestoreCount = 0;
+export function beginSelfScrollRestore(): void {
+	selfRestoreCount++;
+}
+export function endSelfScrollRestore(): void {
+	selfRestoreCount = Math.max(0, selfRestoreCount - 1);
+}
+
 export function useScrollPositionKeeper(scrollContainerRef: Ref<HTMLElement | null | undefined>): void {
 	let anchorId: string | null = null;
 	// キャプチャ時のアンカー要素上端のコンテナ上端からの距離
@@ -60,6 +69,7 @@ export function useScrollPositionKeeper(scrollContainerRef: Ref<HTMLElement | nu
 	});
 
 	const restore = () => {
+		if (selfRestoreCount > 0) return;
 		if (!anchorId) return;
 		const scrollContainer = scrollContainerRef.value;
 		if (!scrollContainer) return;
@@ -88,7 +98,7 @@ export function useScrollPositionKeeper(scrollContainerRef: Ref<HTMLElement | nu
 				// anchor方式が失敗した場合（anchorIdがnullまたは要素が見つからない場合）の
 				// フォールバック
 				const el = scrollContainerRef.value;
-				if (el && el.scrollTop === 0 && savedScrollTop > 0) {
+				if (selfRestoreCount === 0 && el && el.scrollTop === 0 && savedScrollTop > 0) {
 					el.scrollTop = savedScrollTop;
 				}
 
