@@ -88,6 +88,7 @@ import { DI } from '@/di.js';
 import { globalEvents, useGlobalEvent } from '@/events.js';
 import { isSeparatorNeeded, getSeparatorInfo } from '@/utility/timeline-date-separate.js';
 import { Paginator } from '@/utility/paginator.js';
+import { beginSelfScrollRestore, endSelfScrollRestore } from '@/composables/use-scroll-position-keeper.js';
 import { clearRecommendedTimelineCache, getRecommendedTimelineCache, recommendedTimelineCacheKey, setRecommendedTimelineCache, setRecommendedTimelineScroll } from '@/utility/recommended-timeline-cache.js';
 
 const recommendedTexts: Record<string, { newAvailable: string }> = {
@@ -283,18 +284,25 @@ let scrollContainer: HTMLElement | null = null;
 // タブを切り替えて戻ってきたとき、前回のスクロール位置に戻す。復元が終わるまでは位置を記録しない
 // (復元前の先頭位置で、保存済みの位置を上書きしないため)。
 let scrollRestored = (restoredRecommended?.scrollTop ?? 0) <= 0;
+// ページ側の位置復元 (投稿IDベース) と競合させないため、復元中はそちらを止める
+if (!scrollRestored) beginSelfScrollRestore();
+
+function finishRecommendedScrollRestore() {
+	scrollRestored = true;
+	endSelfScrollRestore();
+}
 
 function restoreRecommendedScroll(attempt = 0) {
 	if (scrollRestored) return;
 	const target = restoredRecommended?.scrollTop ?? 0;
 	if (scrollContainer == null || attempt > 30) {
-		scrollRestored = true;
+		finishRecommendedScrollRestore();
 		return;
 	}
 	scrollContainer.scrollTop = target;
 	// ノートの描画や画像の読み込みで高さが足りないと目標位置まで届かないので、届くまで数フレーム繰り返す
 	if (Math.abs(scrollContainer.scrollTop - target) <= 2) {
-		scrollRestored = true;
+		finishRecommendedScrollRestore();
 		return;
 	}
 	window.requestAnimationFrame(() => restoreRecommendedScroll(attempt + 1));
@@ -326,6 +334,8 @@ onUnmounted(() => {
 	if (scrollContainer) {
 		scrollContainer.removeEventListener('scroll', onScrollContainerScroll);
 	}
+	// 復元途中で破棄された場合も、ページ側の復元を止めたままにしない
+	if (!scrollRestored) finishRecommendedScrollRestore();
 });
 
 const visibility = useDocumentVisibility();
