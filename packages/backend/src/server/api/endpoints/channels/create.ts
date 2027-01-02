@@ -10,6 +10,7 @@ import type { ChannelsRepository, DriveFilesRepository } from '@/models/_.js';
 import type { MiChannel } from '@/models/Channel.js';
 import { IdService } from '@/core/IdService.js';
 import { ChannelEntityService } from '@/core/entities/ChannelEntityService.js';
+import { ChannelFollowingService } from '@/core/ChannelFollowingService.js';
 import { DI } from '@/di-symbols.js';
 import { ApiError } from '../../error.js';
 
@@ -55,6 +56,9 @@ export const paramDef = {
 		allowRenoteToExternal: { type: 'boolean', nullable: true },
 		callFollowersOnly: { type: 'boolean', nullable: true },
 		callEnabled: { type: 'boolean', nullable: true },
+		followApprovalRequired: { type: 'boolean', nullable: true },
+		notesFollowersOnly: { type: 'boolean', nullable: true },
+		isSearchable: { type: 'boolean', nullable: true },
 	},
 	required: ['name'],
 } as const;
@@ -70,6 +74,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 		private idService: IdService,
 		private channelEntityService: ChannelEntityService,
+		private channelFollowingService: ChannelFollowingService,
 	) {
 		super(meta, paramDef, async (ps, me) => {
 			let banner = null;
@@ -95,7 +100,13 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				allowRenoteToExternal: ps.allowRenoteToExternal ?? true,
 				callFollowersOnly: ps.callFollowersOnly ?? true,
 				callEnabled: ps.callEnabled ?? true,
+				followApprovalRequired: ps.followApprovalRequired ?? false,
+				notesFollowersOnly: ps.notesFollowersOnly ?? false,
+				isSearchable: ps.isSearchable ?? true,
 			} as MiChannel);
+
+			// 管理者は作成と同時にフォロー (参加) 状態にする。フォロー承認制でも管理者は承認不要
+			await this.channelFollowingService.follow(me, channel);
 
 			return await this.channelEntityService.pack(channel, me);
 		});

@@ -111,6 +111,24 @@ export class MiChannel {
 	})
 	public callEnabled: boolean;
 
+	/** フォローに管理者の承認が必要か (フォローはリクエストになる) */
+	@Column('boolean', {
+		default: false,
+	})
+	public followApprovalRequired: boolean;
+
+	/** ノートをチャンネルをフォロー中のユーザーのみに表示するか */
+	@Column('boolean', {
+		default: false,
+	})
+	public notesFollowersOnly: boolean;
+
+	/** 検索とトレンドにチャンネルを載せるか (オフでもチャンネルへの直接のアクセスは可能) */
+	@Column('boolean', {
+		default: true,
+	})
+	public isSearchable: boolean;
+
 	/** チャンネルからブロックされたユーザー (チャンネルを閲覧・投稿・参加できない) */
 	@Column('varchar', {
 		length: 1024, array: true, default: '{}',

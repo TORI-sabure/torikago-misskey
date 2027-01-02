@@ -6,7 +6,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import { DI } from '@/di-symbols.js';
-import type { ChannelsRepository, UsersRepository } from '@/models/_.js';
+import type { ChannelFollowRequestsRepository, ChannelsRepository, UsersRepository } from '@/models/_.js';
+import { ChannelFollowingService } from '@/core/ChannelFollowingService.js';
 import { RoleService } from '@/core/RoleService.js';
 import { ChannelCallService } from '@/core/ChannelCallService.js';
 import { GlobalEventService } from '@/core/GlobalEventService.js';
@@ -64,9 +65,13 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		@Inject(DI.usersRepository)
 		private usersRepository: UsersRepository,
 
+		@Inject(DI.channelFollowRequestsRepository)
+		private channelFollowRequestsRepository: ChannelFollowRequestsRepository,
+
 		private roleService: RoleService,
 		private channelCallService: ChannelCallService,
 		private globalEventService: GlobalEventService,
+		private channelFollowingService: ChannelFollowingService,
 	) {
 		super(meta, paramDef, async (ps, me) => {
 			const channel = await this.channelsRepository.findOneBy({ id: ps.channelId });
@@ -89,6 +94,10 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 					blacklistedUserIds: [...channel.blacklistedUserIds, ps.userId],
 				});
 			}
+
+			// ブラックリストに入ったユーザーは、フォローを解除し、保留中のフォローリクエストも取り消す
+			await this.channelFollowingService.unfollow({ id: user.id }, channel);
+			await this.channelFollowRequestsRepository.delete({ channelId: channel.id, followerId: user.id });
 
 			// 通話中なら、即時に退出させる
 			if ((await this.channelCallService.listActive(channel.id)).includes(ps.userId)) {

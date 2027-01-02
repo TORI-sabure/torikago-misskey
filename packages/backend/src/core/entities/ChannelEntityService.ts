@@ -8,7 +8,7 @@ import { In } from 'typeorm';
 import { DI } from '@/di-symbols.js';
 import type {
 	ChannelFavoritesRepository,
-	ChannelFollowingsRepository, ChannelMutingRepository,
+	ChannelFollowingsRepository, ChannelFollowRequestsRepository, ChannelMutingRepository, BlockingsRepository,
 	ChannelsRepository,
 	DriveFilesRepository,
 	MiDriveFile,
@@ -25,6 +25,7 @@ import { MetaService } from '@/core/MetaService.js';
 import { isChannelCallAvailable } from '@/core/ChannelCallService.js';
 import { DriveFileEntityService } from './DriveFileEntityService.js';
 import { NoteEntityService } from './NoteEntityService.js';
+import { ChannelNotesVisibilityService } from '../ChannelNotesVisibilityService.js';
 
 function getPinnedNoteIds(channel: MiChannel): string[] {
 	// 上限の導入前に保存されたチャンネルでは、ピン留めされたノートの件数が上限を超えている場合がある。
@@ -50,6 +51,11 @@ export class ChannelEntityService {
 		private driveFileEntityService: DriveFileEntityService,
 		private idService: IdService,
 		private metaService: MetaService,
+		@Inject(DI.channelFollowRequestsRepository)
+		private channelFollowRequestsRepository: ChannelFollowRequestsRepository,
+		@Inject(DI.blockingsRepository)
+		private blockingsRepository: BlockingsRepository,
+		private channelNotesVisibilityService: ChannelNotesVisibilityService,
 	) {
 	}
 
@@ -75,6 +81,7 @@ export class ChannelEntityService {
 		}
 
 		let isFollowing = false;
+		let isFollowRequested = false;
 		let isFavorited = false;
 		let isMuting = false;
 		if (me) {
@@ -84,6 +91,20 @@ export class ChannelEntityService {
 					followeeId: channel.id,
 				},
 			});
+
+			if (!isFollowing && channel.followApprovalRequired) {
+				isFollowRequested = await this.channelFollowRequestsRepository.exists({
+					where: {
+						followerId: me.id,
+						channelId: channel.id,
+					},
+				});
+				// ブロックされた相手には、申請済みの表示を見せる (実際の申請は作らない)
+				if (!isFollowRequested && me.id !== channel.userId && (channel.blacklistedUserIds.includes(me.id) || (channel.userId != null
+					&& await this.blockingsRepository.exists({ where: { blockerId: channel.userId, blockeeId: me.id } })))) {
+					isFollowRequested = true;
+				}
+			}
 
 			isFavorited = opts?.favorites?.has(channel.id) ?? await this.channelFavoritesRepository.exists({
 				where: {
@@ -100,7 +121,11 @@ export class ChannelEntityService {
 			});
 		}
 
-		const pinnedNoteIds = getPinnedNoteIds(channel);
+		let pinnedNoteIds = getPinnedNoteIds(channel);
+		// 閲覧できないチャンネルでは、ピン留めのノートも見せない
+		if (pinnedNoteIds.length > 0 && !await this.channelNotesVisibilityService.canViewChannelNotes(channel, me ?? null)) {
+			pinnedNoteIds = [];
+		}
 		let pinnedNotes: Packed<'Note'>[] | undefined;
 		if (detailed) {
 			const notesById = opts?.pinnedNotes ?? new Map(
@@ -129,10 +154,14 @@ export class ChannelEntityService {
 			allowRenoteToExternal: channel.allowRenoteToExternal,
 			callFollowersOnly: channel.callFollowersOnly,
 			callEnabled: channel.callEnabled,
+			followApprovalRequired: channel.followApprovalRequired,
+			notesFollowersOnly: channel.notesFollowersOnly,
+			isSearchable: channel.isSearchable,
 			callAvailable: isChannelCallAvailable(await this.metaService.fetch(), channel),
 
 			...(me ? {
 				isFollowing,
+				isFollowRequested,
 				isFavorited,
 				isMuting,
 				hasUnreadNote: false, // 後方互換性のため

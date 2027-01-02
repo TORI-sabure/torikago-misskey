@@ -7,7 +7,7 @@ import ms from 'ms';
 import { In } from 'typeorm';
 import { Inject, Injectable } from '@nestjs/common';
 import { DI } from '@/di-symbols.js';
-import type { ChannelsRepository } from '@/models/_.js';
+import type { ChannelFollowingsRepository, ChannelsRepository } from '@/models/_.js';
 import { MAX_NOTE_TEXT_LENGTH } from '@/const.js';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import { NoteEntityService } from '@/core/entities/NoteEntityService.js';
@@ -46,6 +46,12 @@ export const meta = {
 			message: 'You are blacklisted from this channel.',
 			code: 'BLACKLISTED',
 			id: 'b0c1d2e3-4f5a-4b6c-8d7e-9f0a1b2c3d4e',
+		},
+
+		notFollowing: {
+			message: 'You must follow the channel to post to it.',
+			code: 'NOT_FOLLOWING',
+			id: 'e4f1a7c2-9b3d-4e85-a6f0-1d2c3b4a5e67',
 		},
 
 		noSuchRenoteTarget: {
@@ -228,12 +234,19 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		private noteCreateService: NoteCreateService,
 		@Inject(DI.channelsRepository)
 		private channelsRepository: ChannelsRepository,
+		@Inject(DI.channelFollowingsRepository)
+		private channelFollowingsRepository: ChannelFollowingsRepository,
 	) {
 		super(meta, paramDef, async (ps, me) => {
 			if (ps.channelId != null && me) {
 				const channel = await this.channelsRepository.findOneBy({ id: ps.channelId });
 				if (channel != null && channel.blacklistedUserIds.includes(me.id)) {
 					throw new ApiError(meta.errors.blacklisted);
+				}
+				// ノートをフォロー中のユーザーのみに表示するチャンネルには、フォローしていないと投稿できない (投稿が自分以外に見えないため)
+				if (channel != null && channel.notesFollowersOnly && channel.userId !== me.id) {
+					const following = await this.channelFollowingsRepository.exists({ where: { followerId: me.id, followeeId: channel.id } });
+					if (!following) throw new ApiError(meta.errors.notFollowing);
 				}
 			}
 

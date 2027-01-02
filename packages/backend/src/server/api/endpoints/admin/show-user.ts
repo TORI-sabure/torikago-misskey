@@ -110,6 +110,8 @@ export const meta = {
 					roleAssigned: { optional: true, ...notificationRecieveConfig },
 					chatRoomInvitationReceived: { optional: true, ...notificationRecieveConfig },
 					achievementEarned: { optional: true, ...notificationRecieveConfig },
+					receiveChannelFollowRequest: { optional: true, ...notificationRecieveConfig },
+					channelFollowRequestAccepted: { optional: true, ...notificationRecieveConfig },
 					channelCall: { optional: true, ...notificationRecieveConfig },
 					app: { optional: true, ...notificationRecieveConfig },
 					test: { optional: true, ...notificationRecieveConfig },

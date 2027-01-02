@@ -11,6 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<div v-else-if="notification.type === 'reaction:grouped' && notification.note.reactionAcceptance === 'likeOnly'" :class="[$style.icon, $style.icon_reactionGroupHeart]"><i class="ti ti-heart" style="line-height: 1;"></i></div>
 		<div v-else-if="notification.type === 'reaction:grouped'" :class="[$style.icon, $style.icon_reactionGroup]"><i class="ti ti-plus" style="line-height: 1;"></i></div>
 		<div v-else-if="notification.type === 'renote:grouped'" :class="[$style.icon, $style.icon_renoteGroup]"><i class="ti ti-repeat" style="line-height: 1;"></i></div>
+		<div v-else-if="notification.type === 'channelFollowRequestAccepted' || notification.type === 'channelCall'" :class="[$style.icon, $style.icon_channel]"><i class="ti ti-device-tv" style="line-height: 1;"></i></div>
 		<MkAvatar v-else-if="'user' in notification" :class="$style.icon" :user="notification.user" link preview/>
 		<img v-else-if="'icon' in notification && notification.icon != null" :class="[$style.icon, $style.icon_app]" :src="notification.icon" alt=""/>
 		<div
@@ -18,6 +19,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 				[$style.t_follow]: notification.type === 'follow',
 				[$style.t_followRequestAccepted]: notification.type === 'followRequestAccepted',
 				[$style.t_receiveFollowRequest]: notification.type === 'receiveFollowRequest',
+				[$style.t_receiveChannelFollowRequest]: notification.type === 'receiveChannelFollowRequest',
+				[$style.t_channelFollowRequestAccepted]: notification.type === 'channelFollowRequestAccepted',
+				[$style.t_channelCall]: notification.type === 'channelCall',
 				[$style.t_renote]: notification.type === 'renote',
 				[$style.t_reply]: notification.type === 'reply',
 				[$style.t_mention]: notification.type === 'mention',
@@ -35,6 +39,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 		>
 			<i v-if="notification.type === 'follow'" class="ti ti-plus"></i>
 			<i v-else-if="notification.type === 'receiveFollowRequest'" class="ti ti-clock"></i>
+			<i v-else-if="notification.type === 'receiveChannelFollowRequest'" class="ti ti-device-tv"></i>
+			<i v-else-if="notification.type === 'channelFollowRequestAccepted'" class="ti ti-check"></i>
 			<i v-else-if="notification.type === 'followRequestAccepted'" class="ti ti-check"></i>
 			<i v-else-if="notification.type === 'renote'" class="ti ti-repeat"></i>
 			<i v-else-if="notification.type === 'reply'" class="ti ti-arrow-back-up"></i>
@@ -71,12 +77,12 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<span v-else-if="notification.type === 'roleAssigned'">{{ i18n.ts._notification.roleAssigned }}</span>
 			<span v-else-if="notification.type === 'chatRoomInvitationReceived'">{{ i18n.ts._notification.chatRoomInvitationReceived }}</span>
 			<span v-else-if="notification.type === 'achievementEarned'">{{ i18n.ts._notification.achievementEarned }}</span>
-			<span v-else-if="notification.type === 'channelCall'">{{ i18n.ts._notification.channelCall }}</span>
 			<span v-else-if="notification.type === 'login'">{{ i18n.ts._notification.login }}</span>
 			<span v-else-if="notification.type === 'createToken'">{{ i18n.ts._notification.createToken }}</span>
 			<span v-else-if="notification.type === 'test'">{{ i18n.ts._notification.testNotification }}</span>
 			<span v-else-if="notification.type === 'exportCompleted'">{{ i18n.tsx._notification.exportOfXCompleted({ x: exportEntityName[notification.exportedEntity] }) }}</span>
-			<MkA v-else-if="notification.type === 'follow' || notification.type === 'mention' || notification.type === 'reply' || notification.type === 'renote' || notification.type === 'quote' || notification.type === 'reaction' || notification.type === 'receiveFollowRequest' || notification.type === 'followRequestAccepted'" v-user-preview="notification.user.id" :class="$style.headerName" :to="userPage(notification.user)"><MkUserName :user="notification.user"/></MkA>
+			<MkA v-else-if="notification.type === 'channelFollowRequestAccepted' || notification.type === 'channelCall'" :class="$style.headerName" :to="`/channels/${notification.channelId}`">{{ notification.channel.name }}</MkA>
+			<MkA v-else-if="notification.type === 'follow' || notification.type === 'mention' || notification.type === 'reply' || notification.type === 'renote' || notification.type === 'quote' || notification.type === 'reaction' || notification.type === 'receiveFollowRequest' || notification.type === 'followRequestAccepted' || notification.type === 'receiveChannelFollowRequest'" v-user-preview="notification.user.id" :class="$style.headerName" :to="userPage(notification.user)"><MkUserName :user="notification.user"/></MkA>
 			<span v-else-if="notification.type === 'reaction:grouped' && notification.note.reactionAcceptance === 'likeOnly'">{{ i18n.tsx._notification.likedBySomeUsers({ n: getActualReactedUsersCount(notification) }) }}</span>
 			<span v-else-if="notification.type === 'reaction:grouped'">{{ i18n.tsx._notification.reactedBySomeUsers({ n: getActualReactedUsersCount(notification) }) }}</span>
 			<span v-else-if="notification.type === 'renote:grouped'">{{ i18n.tsx._notification.renotedBySomeUsers({ n: notification.users.length }) }}</span>
@@ -122,7 +128,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<div v-else-if="notification.type === 'chatRoomInvitationReceived'" :class="$style.text">
 				{{ notification.invitation.room.name }}
 			</div>
-			<MkA v-else-if="notification.type === 'channelCall'" :class="$style.text" :to="`/channels/${notification.channelId}`">
+			<MkA v-else-if="notification.type === 'channelCall'" :class="$style.text" style="opacity: 0.6;" :to="`/channels/${notification.channelId}`">
 				{{ i18n.ts._notification.channelCallJoinable }}
 			</MkA>
 			<MkA v-else-if="notification.type === 'achievementEarned'" :class="$style.text" to="/my/achievements">
@@ -151,6 +157,16 @@ SPDX-License-Identifier: AGPL-3.0-only
 					<MkButton :class="$style.followRequestCommandButton" rounded primary @click="acceptFollowRequest()"><i class="ti ti-check"></i> {{ i18n.ts.accept }}</MkButton>
 					<MkButton :class="$style.followRequestCommandButton" rounded danger @click="rejectFollowRequest()"><i class="ti ti-x"></i> {{ i18n.ts.reject }}</MkButton>
 				</div>
+			</template>
+			<template v-else-if="notification.type === 'receiveChannelFollowRequest'">
+				<MkA :class="$style.text" style="opacity: 0.6;" :to="`/channels/${notification.channelId}`">{{ i18n.ts.receiveChannelFollowRequest }}</MkA>
+				<div v-if="full && !channelFollowRequestDone" :class="$style.followRequestCommands">
+					<MkButton :class="$style.followRequestCommandButton" rounded primary @click="acceptChannelFollowRequest()"><i class="ti ti-check"></i> {{ i18n.ts.accept }}</MkButton>
+					<MkButton :class="$style.followRequestCommandButton" rounded danger @click="rejectChannelFollowRequest()"><i class="ti ti-x"></i> {{ i18n.ts.reject }}</MkButton>
+				</div>
+			</template>
+			<template v-else-if="notification.type === 'channelFollowRequestAccepted'">
+				<div :class="$style.text" style="opacity: 0.6;">{{ i18n.ts.channelFollowRequestAccepted }}</div>
 			</template>
 			<span v-else-if="notification.type === 'test'" :class="$style.text">{{ i18n.ts._notification.notificationWillBeDisplayedLikeThis }}</span>
 			<span v-else-if="notification.type === 'app'" :class="$style.text">
@@ -242,6 +258,20 @@ const rejectFollowRequest = () => {
 	misskeyApi('following/requests/reject', { userId: props.notification.user.id });
 };
 
+const channelFollowRequestDone = ref(false);
+
+const acceptChannelFollowRequest = () => {
+	if (props.notification.type !== 'receiveChannelFollowRequest') return;
+	channelFollowRequestDone.value = true;
+	misskeyApi('channels/follow-requests/accept', { channelId: props.notification.channelId, userId: props.notification.userId });
+};
+
+const rejectChannelFollowRequest = () => {
+	if (props.notification.type !== 'receiveChannelFollowRequest') return;
+	channelFollowRequestDone.value = true;
+	misskeyApi('channels/follow-requests/reject', { channelId: props.notification.channelId, userId: props.notification.userId });
+};
+
 function getActualReactedUsersCount(notification: Misskey.entities.Notification) {
 	if (notification.type !== 'reaction:grouped') return 0;
 	return new Set(notification.reactions.map((reaction) => reaction.user.id)).size;
@@ -313,6 +343,18 @@ function getActualReactedUsersCount(notification: Misskey.entities.Notification)
 	background: var(--eventRenote);
 }
 
+.icon_channel {
+	display: grid;
+	align-items: center;
+	justify-items: center;
+	width: 100%;
+	height: 100%;
+	font-size: 15px;
+	border-radius: 100%;
+	color: #fff;
+	background: #86b300;
+}
+
 .icon_app {
 	border-radius: 6px;
 }
@@ -338,9 +380,19 @@ function getActualReactedUsersCount(notification: Misskey.entities.Notification)
 	}
 }
 
-.t_follow, .t_followRequestAccepted, .t_receiveFollowRequest {
+.t_follow, .t_followRequestAccepted, .t_receiveFollowRequest, .t_receiveChannelFollowRequest, .t_channelFollowRequestAccepted {
 	background: var(--eventFollow);
 	pointer-events: none;
+}
+
+/* 申請の通知の左下も、チャンネルのマーク */
+.t_receiveChannelFollowRequest {
+	background: #86b300;
+}
+
+/* 通話の通知の右下も、通話のマーク（オレンジ） */
+.t_channelCall {
+	background: #ff9800;
 }
 
 .t_renote {

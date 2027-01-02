@@ -7,11 +7,12 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 import { In } from 'typeorm';
 import { ChannelEntityService } from '@/core/entities/ChannelEntityService.js';
-import type { ChannelFavoritesRepository, ChannelFollowingsRepository, ChannelMutingRepository, ChannelsRepository, DriveFilesRepository, MiChannel, MiNote, NotesRepository } from '@/models/_.js';
+import type { BlockingsRepository, ChannelFavoritesRepository, ChannelFollowingsRepository, ChannelFollowRequestsRepository, ChannelMutingRepository, ChannelsRepository, DriveFilesRepository, MiChannel, MiNote, NotesRepository } from '@/models/_.js';
 import type { DriveFileEntityService } from '@/core/entities/DriveFileEntityService.js';
 import type { NoteEntityService } from '@/core/entities/NoteEntityService.js';
 import type { IdService } from '@/core/IdService.js';
 import type { MetaService } from '@/core/MetaService.js';
+import type { ChannelNotesVisibilityService } from '@/core/ChannelNotesVisibilityService.js';
 
 describe('ChannelEntityService pinned notes', () => {
 	const pinIds = Array.from({ length: 50 }, (_, i) => `note${i}`);
@@ -49,6 +50,9 @@ describe('ChannelEntityService pinned notes', () => {
 					channelCallDeniedChannelIds: [],
 				}),
 			}),
+			mock<ChannelFollowRequestsRepository>(),
+			mock<BlockingsRepository>(),
+			mock<ChannelNotesVisibilityService>({ canViewChannelNotes: vi.fn().mockResolvedValue(true) }),
 		);
 	});
 

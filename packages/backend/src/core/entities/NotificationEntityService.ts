@@ -7,7 +7,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { In } from 'typeorm';
 import { DI } from '@/di-symbols.js';
-import type { FollowRequestsRepository, NotesRepository, MiUser, UsersRepository } from '@/models/_.js';
+import type { BlockingsRepository, ChannelFollowRequestsRepository, ChannelsRepository, FollowRequestsRepository, NotesRepository, MiUser, UsersRepository } from '@/models/_.js';
 import { awaitAll } from '@/misc/prelude/await-all.js';
 import type { MiGroupedNotification, MiNotification } from '@/models/Notification.js';
 import type { MiNote } from '@/models/Note.js';
@@ -53,7 +53,16 @@ export class NotificationEntityService implements OnModuleInit {
 		@Inject(DI.followRequestsRepository)
 		private followRequestsRepository: FollowRequestsRepository,
 
+		@Inject(DI.channelFollowRequestsRepository)
+		private channelFollowRequestsRepository: ChannelFollowRequestsRepository,
+
+		@Inject(DI.channelsRepository)
+		private channelsRepository: ChannelsRepository,
+
 		private cacheService: CacheService,
+
+		@Inject(DI.blockingsRepository)
+		private blockingsRepository: BlockingsRepository,
 	) {
 	}
 
@@ -149,6 +158,13 @@ export class NotificationEntityService implements OnModuleInit {
 		}
 		//#endregion
 
+		const needsChannel = notification.type === 'channelCall' || notification.type === 'receiveChannelFollowRequest' || notification.type === 'channelFollowRequestAccepted';
+		const channelLite = needsChannel ? await this.channelsRepository.findOne({ where: { id: notification.channelId }, select: { id: true, name: true } }) : undefined;
+		// if the channel has been deleted, don't show this notification
+		if (needsChannel && !channelLite) {
+			return null;
+		}
+
 		const needsRole = notification.type === 'roleAssigned';
 		const role = needsRole ? await this.roleEntityService.pack(notification.roleId) : undefined;
 		// if the role has been deleted, don't show this notification
@@ -185,8 +201,11 @@ export class NotificationEntityService implements OnModuleInit {
 			...(notification.type === 'achievementEarned' ? {
 				achievement: notification.achievement,
 			} : {}),
-			...(notification.type === 'channelCall' ? {
+			...(notification.type === 'channelCall' || notification.type === 'receiveChannelFollowRequest' || notification.type === 'channelFollowRequestAccepted' ? {
 				channelId: notification.channelId,
+			} : {}),
+			...(channelLite ? {
+				channel: { id: channelLite.id, name: channelLite.name },
 			} : {}),
 			...(notification.type === 'exportCompleted' ? {
 				exportedEntity: notification.exportedEntity,
@@ -252,6 +271,33 @@ export class NotificationEntityService implements OnModuleInit {
 				},
 			});
 			validNotifications = validNotifications.filter(x => (x.type !== 'receiveFollowRequest') || reqs.some(r => r.followerId === x.notifierId));
+		}
+
+		// 既に解決されたチャンネルのフォローリクエストの通知を除外
+		const channelFollowRequestNotifications = validNotifications.filter((x): x is FilterUnionByProperty<T, 'type', 'receiveChannelFollowRequest'> => x.type === 'receiveChannelFollowRequest');
+		if (channelFollowRequestNotifications.length > 0) {
+			const channelReqs = await this.channelFollowRequestsRepository.find({
+				where: {
+					channelId: In(channelFollowRequestNotifications.map(x => x.channelId)),
+					followerId: In(channelFollowRequestNotifications.map(x => x.notifierId)),
+				},
+			});
+			// ブラックリストに入ったユーザーからのリクエストは、管理者に通知しない
+			const reqChannels = await this.channelsRepository.find({
+				where: { id: In(channelFollowRequestNotifications.map(x => x.channelId)) },
+				select: { id: true, blacklistedUserIds: true },
+			});
+			// チャンネル管理者がユーザーブロックしている相手からのリクエストも管理者に通知しない
+			const blockedByMe = new Set((await this.blockingsRepository.find({
+				where: { blockerId: meId, blockeeId: In(channelFollowRequestNotifications.map(x => x.notifierId)) },
+				select: { blockeeId: true },
+			})).map(b => b.blockeeId));
+			validNotifications = validNotifications.filter(x => {
+				if (x.type !== 'receiveChannelFollowRequest') return true;
+				const channel = reqChannels.find(c => c.id === x.channelId);
+				if (channel == null || channel.blacklistedUserIds.includes(x.notifierId) || blockedByMe.has(x.notifierId)) return false;
+				return channelReqs.some(r => r.channelId === x.channelId && r.followerId === x.notifierId);
+			});
 		}
 
 		const packPromises = validNotifications.map(x => {

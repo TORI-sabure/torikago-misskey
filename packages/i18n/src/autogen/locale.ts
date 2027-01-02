@@ -301,6 +301,14 @@ export interface Locale extends ILocale {
      */
     "receiveFollowRequest": string;
     /**
+     * チャンネルへのフォロー申請がありました
+     */
+    "receiveChannelFollowRequest": string;
+    /**
+     * チャンネルへのフォロー申請が承認されました
+     */
+    "channelFollowRequestAccepted": string;
+    /**
      * フォローが承認されました
      */
     "followRequestAccepted": string;
@@ -9046,6 +9054,62 @@ export interface Locale extends ILocale {
          */
         "callFollowersOnlyDescription": string;
         /**
+         * チャンネルのフォローを承認制にする
+         */
+        "followApprovalRequired": string;
+        /**
+         * オンにすると、フォローはリクエストになり、チャンネルの管理者が承認するまでフォローされません。
+         */
+        "followApprovalRequiredDescription": string;
+        /**
+         * チャンネルのノートをチャンネルをフォロー中のユーザーのみに表示する
+         */
+        "notesFollowersOnly": string;
+        /**
+         * オンにすると、フォローしていないユーザーにはこのチャンネルのノートやプロフィールのノートが表示されません。
+         */
+        "notesFollowersOnlyDescription": string;
+        /**
+         * このチャンネルのノートは、フォロー中のユーザーのみ閲覧できます。
+         */
+        "notesFollowersOnlyNotice": string;
+        /**
+         * チャンネルを見つけやすくする
+         */
+        "searchable": string;
+        /**
+         * オフにすると検索やトレンドにチャンネルが載らなくなります。
+         */
+        "searchableDescription": string;
+        /**
+         * フォロー申請
+         */
+        "followRequest": string;
+        /**
+         * フォロー許可待ち
+         */
+        "followRequested": string;
+        /**
+         * フォロー申請を送信しました。チャンネルの管理者が承認するまでお待ちください。
+         */
+        "followRequestSent": string;
+        /**
+         * フォロー申請
+         */
+        "followRequests": string;
+        /**
+         * チャンネルへのフォロー申請を承認または拒否できます。
+         */
+        "followRequestsDescription": string;
+        /**
+         * フォロー申請はありません
+         */
+        "noFollowRequests": string;
+        /**
+         * フォロー申請を見る
+         */
+        "openFollowRequests": string;
+        /**
          * サーバーの設定により、このチャンネルでは通話を利用できません。
          */
         "callDisabledByServer": string;
@@ -11364,6 +11428,14 @@ export interface Locale extends ILocale {
              * フォローが受理された
              */
             "followRequestAccepted": string;
+            /**
+             * チャンネルへのフォロー申請があった
+             */
+            "receiveChannelFollowRequest": string;
+            /**
+             * チャンネルへのフォロー申請が承認された
+             */
+            "channelFollowRequestAccepted": string;
             /**
              * ロールが付与された
              */

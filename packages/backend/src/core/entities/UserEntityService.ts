@@ -48,6 +48,7 @@ import type { AnnouncementService } from '@/core/AnnouncementService.js';
 import type { CustomEmojiService } from '@/core/CustomEmojiService.js';
 import { AvatarDecorationService } from '@/core/AvatarDecorationService.js';
 import { ChatService } from '@/core/ChatService.js';
+import type { ChannelNotesVisibilityService } from '@/core/ChannelNotesVisibilityService.js';
 import type { OnModuleInit } from '@nestjs/common';
 import type { NoteEntityService } from './NoteEntityService.js';
 import type { PageEntityService } from './PageEntityService.js';
@@ -95,6 +96,7 @@ export class UserEntityService implements OnModuleInit {
 	private idService: IdService;
 	private avatarDecorationService: AvatarDecorationService;
 	private chatService: ChatService;
+	private channelNotesVisibilityService: ChannelNotesVisibilityService;
 
 	constructor(
 		private moduleRef: ModuleRef,
@@ -151,6 +153,7 @@ export class UserEntityService implements OnModuleInit {
 		this.idService = this.moduleRef.get('IdService');
 		this.avatarDecorationService = this.moduleRef.get('AvatarDecorationService');
 		this.chatService = this.moduleRef.get('ChatService');
+		this.channelNotesVisibilityService = this.moduleRef.get('ChannelNotesVisibilityService');
 	}
 
 	//#region Validators
@@ -459,6 +462,13 @@ export class UserEntityService implements OnModuleInit {
 					.innerJoinAndSelect('pin.note', 'note')
 					.orderBy('pin.id', 'DESC')
 					.getMany();
+			}
+
+			// 閲覧できないチャンネルのノートは、ピン留めでも表示しない
+			if (pins.length > 0) {
+				const visibleNotes = await this.channelNotesVisibilityService.filterHiddenNotes(pins.map(pin => pin.note!), me ?? null);
+				const visibleNoteIds = new Set(visibleNotes.map(note => note.id));
+				pins = pins.filter(pin => visibleNoteIds.has(pin.noteId));
 			}
 		}
 
