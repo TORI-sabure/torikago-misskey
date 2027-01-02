@@ -128,7 +128,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<div v-else-if="notification.type === 'chatRoomInvitationReceived'" :class="$style.text">
 				{{ notification.invitation.room.name }}
 			</div>
-			<MkA v-else-if="notification.type === 'channelCall'" :class="$style.text" :to="`/channels/${notification.channelId}`">
+			<MkA v-else-if="notification.type === 'channelCall'" :class="$style.text" style="opacity: 0.6;" :to="`/channels/${notification.channelId}`">
 				{{ i18n.ts._notification.channelCallJoinable }}
 			</MkA>
 			<MkA v-else-if="notification.type === 'achievementEarned'" :class="$style.text" to="/my/achievements">
