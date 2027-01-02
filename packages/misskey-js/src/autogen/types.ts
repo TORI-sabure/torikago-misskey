@@ -5055,6 +5055,11 @@ export type components = {
             userId: string;
             /** Format: id */
             channelId: string;
+            channel: {
+                /** Format: id */
+                id: string;
+                name: string;
+            };
         } | {
             /** Format: id */
             id: string;

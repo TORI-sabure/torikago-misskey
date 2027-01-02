@@ -158,7 +158,7 @@ export class NotificationEntityService implements OnModuleInit {
 		}
 		//#endregion
 
-		const needsChannel = notification.type === 'receiveChannelFollowRequest' || notification.type === 'channelFollowRequestAccepted';
+		const needsChannel = notification.type === 'channelCall' || notification.type === 'receiveChannelFollowRequest' || notification.type === 'channelFollowRequestAccepted';
 		const channelLite = needsChannel ? await this.channelsRepository.findOne({ where: { id: notification.channelId }, select: { id: true, name: true } }) : undefined;
 		// if the channel has been deleted, don't show this notification
 		if (needsChannel && !channelLite) {

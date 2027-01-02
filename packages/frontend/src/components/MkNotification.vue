@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<div v-else-if="notification.type === 'reaction:grouped' && notification.note.reactionAcceptance === 'likeOnly'" :class="[$style.icon, $style.icon_reactionGroupHeart]"><i class="ti ti-heart" style="line-height: 1;"></i></div>
 		<div v-else-if="notification.type === 'reaction:grouped'" :class="[$style.icon, $style.icon_reactionGroup]"><i class="ti ti-plus" style="line-height: 1;"></i></div>
 		<div v-else-if="notification.type === 'renote:grouped'" :class="[$style.icon, $style.icon_renoteGroup]"><i class="ti ti-repeat" style="line-height: 1;"></i></div>
-		<div v-else-if="notification.type === 'channelFollowRequestAccepted'" :class="[$style.icon, $style.icon_channel]"><i class="ti ti-device-tv" style="line-height: 1;"></i></div>
+		<div v-else-if="notification.type === 'channelFollowRequestAccepted' || notification.type === 'channelCall'" :class="[$style.icon, $style.icon_channel]"><i class="ti ti-device-tv" style="line-height: 1;"></i></div>
 		<MkAvatar v-else-if="'user' in notification" :class="$style.icon" :user="notification.user" link preview/>
 		<img v-else-if="'icon' in notification && notification.icon != null" :class="[$style.icon, $style.icon_app]" :src="notification.icon" alt=""/>
 		<div
@@ -21,6 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				[$style.t_receiveFollowRequest]: notification.type === 'receiveFollowRequest',
 				[$style.t_receiveChannelFollowRequest]: notification.type === 'receiveChannelFollowRequest',
 				[$style.t_channelFollowRequestAccepted]: notification.type === 'channelFollowRequestAccepted',
+				[$style.t_channelCall]: notification.type === 'channelCall',
 				[$style.t_renote]: notification.type === 'renote',
 				[$style.t_reply]: notification.type === 'reply',
 				[$style.t_mention]: notification.type === 'mention',
@@ -76,12 +77,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<span v-else-if="notification.type === 'roleAssigned'">{{ i18n.ts._notification.roleAssigned }}</span>
 			<span v-else-if="notification.type === 'chatRoomInvitationReceived'">{{ i18n.ts._notification.chatRoomInvitationReceived }}</span>
 			<span v-else-if="notification.type === 'achievementEarned'">{{ i18n.ts._notification.achievementEarned }}</span>
-			<span v-else-if="notification.type === 'channelCall'">{{ i18n.ts._notification.channelCall }}</span>
 			<span v-else-if="notification.type === 'login'">{{ i18n.ts._notification.login }}</span>
 			<span v-else-if="notification.type === 'createToken'">{{ i18n.ts._notification.createToken }}</span>
 			<span v-else-if="notification.type === 'test'">{{ i18n.ts._notification.testNotification }}</span>
 			<span v-else-if="notification.type === 'exportCompleted'">{{ i18n.tsx._notification.exportOfXCompleted({ x: exportEntityName[notification.exportedEntity] }) }}</span>
-			<MkA v-else-if="notification.type === 'channelFollowRequestAccepted'" :class="$style.headerName" :to="`/channels/${notification.channelId}`">{{ notification.channel.name }}</MkA>
+			<MkA v-else-if="notification.type === 'channelFollowRequestAccepted' || notification.type === 'channelCall'" :class="$style.headerName" :to="`/channels/${notification.channelId}`">{{ notification.channel.name }}</MkA>
 			<MkA v-else-if="notification.type === 'follow' || notification.type === 'mention' || notification.type === 'reply' || notification.type === 'renote' || notification.type === 'quote' || notification.type === 'reaction' || notification.type === 'receiveFollowRequest' || notification.type === 'followRequestAccepted' || notification.type === 'receiveChannelFollowRequest'" v-user-preview="notification.user.id" :class="$style.headerName" :to="userPage(notification.user)"><MkUserName :user="notification.user"/></MkA>
 			<span v-else-if="notification.type === 'reaction:grouped' && notification.note.reactionAcceptance === 'likeOnly'">{{ i18n.tsx._notification.likedBySomeUsers({ n: getActualReactedUsersCount(notification) }) }}</span>
 			<span v-else-if="notification.type === 'reaction:grouped'">{{ i18n.tsx._notification.reactedBySomeUsers({ n: getActualReactedUsersCount(notification) }) }}</span>
@@ -388,6 +388,11 @@ function getActualReactedUsersCount(notification: Misskey.entities.Notification)
 /* 申請の通知の左下も、チャンネルのマーク */
 .t_receiveChannelFollowRequest {
 	background: #86b300;
+}
+
+/* 通話の通知の右下も、通話のマーク（オレンジ） */
+.t_channelCall {
+	background: #ff9800;
 }
 
 .t_renote {
