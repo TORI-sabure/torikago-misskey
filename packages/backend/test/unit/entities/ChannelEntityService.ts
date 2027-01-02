@@ -12,6 +12,7 @@ import type { DriveFileEntityService } from '@/core/entities/DriveFileEntityServ
 import type { NoteEntityService } from '@/core/entities/NoteEntityService.js';
 import type { IdService } from '@/core/IdService.js';
 import type { MetaService } from '@/core/MetaService.js';
+import type { ChannelNotesVisibilityService } from '@/core/ChannelNotesVisibilityService.js';
 
 describe('ChannelEntityService pinned notes', () => {
 	const pinIds = Array.from({ length: 50 }, (_, i) => `note${i}`);
@@ -51,6 +52,7 @@ describe('ChannelEntityService pinned notes', () => {
 			}),
 			mock<ChannelFollowRequestsRepository>(),
 			mock<BlockingsRepository>(),
+			mock<ChannelNotesVisibilityService>({ canViewChannelNotes: vi.fn().mockResolvedValue(true) }),
 		);
 	});
 

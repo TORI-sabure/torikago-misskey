@@ -25,6 +25,7 @@ import { MetaService } from '@/core/MetaService.js';
 import { isChannelCallAvailable } from '@/core/ChannelCallService.js';
 import { DriveFileEntityService } from './DriveFileEntityService.js';
 import { NoteEntityService } from './NoteEntityService.js';
+import { ChannelNotesVisibilityService } from '../ChannelNotesVisibilityService.js';
 
 function getPinnedNoteIds(channel: MiChannel): string[] {
 	// 上限の導入前に保存されたチャンネルでは、ピン留めされたノートの件数が上限を超えている場合がある。
@@ -54,6 +55,7 @@ export class ChannelEntityService {
 		private channelFollowRequestsRepository: ChannelFollowRequestsRepository,
 		@Inject(DI.blockingsRepository)
 		private blockingsRepository: BlockingsRepository,
+		private channelNotesVisibilityService: ChannelNotesVisibilityService,
 	) {
 	}
 
@@ -119,7 +121,11 @@ export class ChannelEntityService {
 			});
 		}
 
-		const pinnedNoteIds = getPinnedNoteIds(channel);
+		let pinnedNoteIds = getPinnedNoteIds(channel);
+		// 閲覧できないチャンネルでは、ピン留めのノートも見せない
+		if (pinnedNoteIds.length > 0 && !await this.channelNotesVisibilityService.canViewChannelNotes(channel, me ?? null)) {
+			pinnedNoteIds = [];
+		}
 		let pinnedNotes: Packed<'Note'>[] | undefined;
 		if (detailed) {
 			const notesById = opts?.pinnedNotes ?? new Map(
